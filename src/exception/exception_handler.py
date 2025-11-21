@@ -56,7 +56,8 @@ class ExceptionHandler:
         exc = self.exceptions.get(exception_id)
         if exc:
             exc.assigned_to = assignee
-            exc.status = "assigned"
+            if exc.status == "open":
+                exc.status = "assigned"
             exc.updated_at = datetime.now()
             logger.info(f"Exception {exception_id} assigned to {assignee}")
         return exc
@@ -77,3 +78,4 @@ class ExceptionHandler:
             exc.updated_at = datetime.now()
             logger.info(f"Exception {exception_id} resolved: {resolution}")
         return exc
+
