@@ -8,6 +8,7 @@ from .task_planner import TaskPlanner
 from .tool_calling import ToolCalling
 from .validator import Validator
 from ..rag.rag_system import RAGSystem
+from ..guardrails.guardrails_pipeline import GuardrailsPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -18,12 +19,14 @@ class Agent:
         task_planner: Optional[TaskPlanner] = None,
         tool_calling: Optional[ToolCalling] = None,
         validator: Optional[Validator] = None,
-        rag_system: Optional[RAGSystem] = None
+        rag_system: Optional[RAGSystem] = None,
+        guardrails: Optional[GuardrailsPipeline] = None
     ):
         self.task_planner = task_planner or TaskPlanner()
         self.tool_calling = tool_calling or ToolCalling()
         self.validator = validator or Validator()
         self.rag_system = rag_system
+        self.guardrails = guardrails or GuardrailsPipeline()
 
         if self.tool_calling:
             tools = self.tool_calling.get_tool_schemas()
@@ -40,6 +43,10 @@ class Agent:
 
         try:
             logger.info(f"Processing case: {input_data.case_id}")
+
+            input_guardrails_result = self.guardrails.process_input(input_data.dict())
+            if input_guardrails_result.get("pii_detected"):
+                logger.info(f"PII detected in input: {len(input_guardrails_result.get('pii_entities', []))} entities")
 
             rag_context = None
             if use_rag and self.rag_system:
@@ -71,9 +78,32 @@ class Agent:
 
             confidence = self._calculate_confidence(execution_results, validation_result)
 
-            status = self._determine_status(validation_result, confidence)
+            preliminary_status = self._determine_status(validation_result, confidence)
+            guardrails_output_data = {
+                "case_id": input_data.case_id,
+                "status": preliminary_status.value if hasattr(preliminary_status, 'value') else str(preliminary_status),
+                "confidence": confidence,
+                "data": output_data.dict(),
+                **output_data.dict()
+            }
+
+            output_guardrails_result = self.guardrails.process_output(guardrails_output_data)
+            
+            validation_result["guardrails"] = output_guardrails_result
+            
+            if output_guardrails_result.get("requires_escalation"):
+                logger.warning(f"Case {input_data.case_id} requires escalation based on rules")
+            if output_guardrails_result.get("requires_approval"):
+                logger.warning(f"Case {input_data.case_id} requires manual approval")
+
+            status = self._determine_status(validation_result, confidence, output_guardrails_result)
 
             processing_time = time.time() - start_time
+
+            output_data["guardrails"] = {
+                "input": input_guardrails_result,
+                "output": output_guardrails_result
+            }
 
             output = OutputSchema(
                 case_id=input_data.case_id,
@@ -186,8 +216,17 @@ class Agent:
     def _determine_status(
         self,
         validation_result: Dict[str, Any],
-        confidence: float
+        confidence: float,
+        guardrails_result: Optional[Dict[str, Any]] = None
     ) -> CaseStatus:
+
+        if guardrails_result:
+            if guardrails_result.get("requires_escalation"):
+                return CaseStatus.EXCEPTION
+            if guardrails_result.get("requires_approval"):
+                return CaseStatus.EXCEPTION
+            if not guardrails_result.get("schema_valid", True):
+                return CaseStatus.EXCEPTION
 
         if not validation_result.get("overall_valid"):
             return CaseStatus.EXCEPTION

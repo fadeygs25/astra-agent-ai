@@ -127,8 +127,8 @@ def main():
         create_sample_tools(tool_calling, integration_manager)
 
         rag_system = RAGSystem()
-        agent = Agent(tool_calling=tool_calling, rag_system=rag_system)
         guardrails = GuardrailsPipeline()
+        agent = Agent(tool_calling=tool_calling, rag_system=rag_system, guardrails=guardrails)
         exception_handler = ExceptionHandler()
 
         logger.info("Components initialized")
@@ -154,6 +154,21 @@ def main():
         logger.info(f"  Status: {output.status}")
         logger.info(f"  Confidence: {output.confidence:.2f}")
         logger.info(f"  Processing Time: {output.processing_time:.2f}s")
+        
+        if "guardrails" in output.data:
+            guardrails_info = output.data["guardrails"]
+            logger.info(f"Guardrails Results:")
+            if guardrails_info.get("input", {}).get("pii_detected"):
+                logger.info(f"  PII Detected: {len(guardrails_info['input'].get('pii_entities', []))} entities")
+            if guardrails_info.get("output"):
+                output_guard = guardrails_info["output"]
+                logger.info(f"  Schema Valid: {output_guard.get('schema_valid', False)}")
+                logger.info(f"  Rule Action: {output_guard.get('rule_evaluation', {}).get('action', 'N/A')}")
+                logger.info(f"  Approved: {output_guard.get('approved', False)}")
+                if output_guard.get("requires_escalation"):
+                    logger.warning(f"  ⚠️  Requires Escalation")
+                if output_guard.get("requires_approval"):
+                    logger.warning(f"  ⚠️  Requires Manual Approval")
 
         validation_result = agent.validator.validate_all(output.dict())
         exceptions = exception_handler.detect_and_store(

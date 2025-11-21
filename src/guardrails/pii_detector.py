@@ -145,5 +145,16 @@ class PIIDetector:
         return masked_text
 
     def _convert_to_presidio_results(self, entities: List[Dict[str, Any]], text: str):
-
-        pass
+        """Convert our entity format to Presidio's RecognizerResult format"""
+        from presidio_analyzer import RecognizerResult
+        
+        results = []
+        for entity in entities:
+            result = RecognizerResult(
+                entity_type=entity["entity_type"],
+                start=entity["start"],
+                end=entity["end"],
+                score=entity.get("score", 0.9)
+            )
+            results.append(result)
+        return results
