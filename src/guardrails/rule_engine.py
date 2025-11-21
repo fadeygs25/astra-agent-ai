@@ -27,7 +27,6 @@ class RuleEngine:
         self._init_default_rules()
 
     def _init_default_rules(self):
-        """Initialize default rules for common business scenarios"""
         
         self.add_rule(
             Rule(

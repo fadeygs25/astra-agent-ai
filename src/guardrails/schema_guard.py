@@ -13,10 +13,7 @@ class SchemaGuard:
         self.schema = OutputSchema
 
     def validate(self, output: Dict[str, Any]) -> Tuple[bool, Optional[str], Optional[List[str]]]:
-        """
-        Validate output against OutputSchema.
-        Handles both direct OutputSchema dicts and nested data structures.
-        """
+     
         if not settings.SCHEMA_VALIDATION_ENABLED:
             return True, None, None
 

@@ -24,7 +24,6 @@ class GuardrailsPipeline:
         self,
         input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process input data through PII detection and masking"""
         results = {
             "pii_detected": False,
             "pii_entities": [],
@@ -52,7 +51,6 @@ class GuardrailsPipeline:
         self,
         output_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process output data through rule evaluation and schema validation"""
         results = {
             "rule_evaluation": None,
             "schema_valid": False,
@@ -100,7 +98,6 @@ class GuardrailsPipeline:
         self,
         input_data: Dict[str, Any],
         output_data: Dict[str, Any]
-    ) -> Dict[str, Any]:
         """Process both input and output through guardrails pipeline"""
         input_results = self.process_input(input_data)
         output_results = self.process_output(output_data)
@@ -114,7 +111,6 @@ class GuardrailsPipeline:
         }
 
     def _extract_text_from_input(self, input_data: Dict[str, Any]) -> str:
-        """Extract text content from input data for PII detection"""
         text_parts = []
         
         text_fields = ["body", "content", "message", "text", "description", "subject", "email"]
