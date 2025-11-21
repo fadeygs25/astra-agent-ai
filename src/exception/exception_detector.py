@@ -1,5 +1,3 @@
-"""Exception detection"""
-
 from typing import Dict, Any, List, Optional
 import logging
 
@@ -8,23 +6,20 @@ from ..config.settings import settings
 
 logger = logging.getLogger(__name__)
 
-
 class ExceptionDetector:
-    """Exception detector"""
-    
+
     def __init__(self, confidence_threshold: float = 0.8):
         self.confidence_threshold = confidence_threshold
-    
+
     def detect(
         self,
         case_data: Dict[str, Any],
         output_data: Optional[Dict[str, Any]] = None,
         validation_result: Optional[Dict[str, Any]] = None
     ) -> List[Exception]:
-        """Detect exceptions in case"""
+
         exceptions = []
-        
-        # Check confidence
+
         confidence = output_data.get("confidence", 0) if output_data else 0
         if confidence < self.confidence_threshold:
             exceptions.append(
@@ -37,8 +32,7 @@ class ExceptionDetector:
                     details={"confidence": confidence, "threshold": self.confidence_threshold}
                 )
             )
-        
-        # Check validation
+
         if validation_result and not validation_result.get("overall_valid", True):
             exceptions.append(
                 Exception(
@@ -53,8 +47,7 @@ class ExceptionDetector:
                     }
                 )
             )
-        
-        # Check for processing errors
+
         if output_data and "error" in output_data.get("data", {}):
             exceptions.append(
                 Exception(
@@ -66,6 +59,5 @@ class ExceptionDetector:
                     details={"error": output_data["data"]["error"]}
                 )
             )
-        
-        return exceptions
 
+        return exceptions

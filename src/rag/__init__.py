@@ -1,5 +1,3 @@
-"""RAG module - Retrieval-Augmented Generation"""
-
 from .knowledge_base import KnowledgeBase
 from .retriever import Retriever
 from .rag_system import RAGSystem
@@ -11,4 +9,3 @@ __all__ = [
     "RAGSystem",
     "RAGPostProcessor",
 ]
-

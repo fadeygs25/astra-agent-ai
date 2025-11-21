@@ -1,5 +1,3 @@
-"""Guardrails module - Safety and compliance"""
-
 from .pii_detector import PIIDetector
 from .rule_engine import RuleEngine, Rule
 from .schema_guard import SchemaGuard
@@ -12,4 +10,3 @@ __all__ = [
     "SchemaGuard",
     "GuardrailsPipeline",
 ]
-

@@ -1,5 +1,3 @@
-"""Agent module - Core agent functionality"""
-
 from .task_planner import TaskPlanner
 from .tool_calling import ToolCalling, Tool
 from .validator import Validator
@@ -12,4 +10,3 @@ __all__ = [
     "Validator",
     "Agent",
 ]
-

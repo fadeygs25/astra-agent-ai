@@ -1,5 +1,3 @@
-"""Ingestion module - Input processing from various sources"""
-
 from .email_ingestion import EmailIngestion
 from .webhook_ingestion import WebhookIngestion
 from .pdf_processor import PDFProcessor
@@ -11,4 +9,3 @@ __all__ = [
     "PDFProcessor",
     "IngestionManager",
 ]
-

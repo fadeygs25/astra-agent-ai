@@ -1,10 +1,7 @@
-"""Main entry point for Astra Agent AI"""
-
 import logging
 import sys
 from pathlib import Path
 
-# Setup logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -16,7 +13,6 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from ingestion.ingestion_manager import IngestionManager
@@ -35,52 +31,47 @@ from models.schemas import StandardizedInput, InputSource
 
 logger.info("Astra Agent AI - Starting...")
 
-
 def create_sample_tools(tool_calling: ToolCalling, integration_manager: IntegrationManager):
-    """Create sample tools for testing"""
-    
+
     def extract_data(input_data: dict) -> dict:
-        """Extract structured data from input"""
-        # Simple extraction example
+
         return {
             "extracted": True,
             "fields": list(input_data.keys())
         }
-    
+
     def validate_data(input_data: dict) -> dict:
-        """Validate input data"""
+
         return {
             "valid": True,
             "checks": ["format", "required_fields"]
         }
-    
+
     def process_data(input_data: dict) -> dict:
-        """Process data"""
+
         return {
             "processed": True,
             "result": "Processing complete"
         }
-    
-    # Register basic tools
+
     tool_calling.register_function(
         name="extract_data",
         description="Extract structured data from input",
         func=extract_data
     )
-    
+
     tool_calling.register_function(
         name="validate_data",
         description="Validate input data",
         func=validate_data
     )
-    
+
     tool_calling.register_function(
         name="process_data",
         description="Process data",
         func=process_data
     )
-    
-    # Register CRM tools
+
     tool_calling.register_function(
         name="create_crm_record",
         description="Create a new record in CRM system (Case, Contact, etc.)",
@@ -94,7 +85,7 @@ def create_sample_tools(tool_calling: ToolCalling, integration_manager: Integrat
             "required": ["object_type", "data"]
         }
     )
-    
+
     tool_calling.register_function(
         name="update_crm_record",
         description="Update an existing record in CRM system",
@@ -109,7 +100,7 @@ def create_sample_tools(tool_calling: ToolCalling, integration_manager: Integrat
             "required": ["record_id", "object_type", "data"]
         }
     )
-    
+
     tool_calling.register_function(
         name="search_crm_records",
         description="Search records in CRM system",
@@ -124,28 +115,26 @@ def create_sample_tools(tool_calling: ToolCalling, integration_manager: Integrat
         }
     )
 
-
 def main():
-    """Main function"""
+
     try:
-        # Initialize components
+
         logger.info("Initializing components...")
-        
+
         ingestion_manager = IngestionManager()
         integration_manager = IntegrationManager()
         tool_calling = ToolCalling()
         create_sample_tools(tool_calling, integration_manager)
-        
+
         rag_system = RAGSystem()
         agent = Agent(tool_calling=tool_calling, rag_system=rag_system)
         guardrails = GuardrailsPipeline()
         exception_handler = ExceptionHandler()
-        
+
         logger.info("Components initialized")
-        
-        # Example: Process a sample input
+
         logger.info("Processing sample input...")
-        
+
         sample_input = StandardizedInput(
             case_id="test_case_001",
             source=InputSource.API,
@@ -157,40 +146,37 @@ def main():
             },
             metadata={}
         )
-        
-        # Process through agent (with RAG)
+
         output = agent.process(sample_input, use_rag=True)
-        
+
         logger.info(f"Processing complete:")
         logger.info(f"  Case ID: {output.case_id}")
         logger.info(f"  Status: {output.status}")
         logger.info(f"  Confidence: {output.confidence:.2f}")
         logger.info(f"  Processing Time: {output.processing_time:.2f}s")
-        
-        # Check for exceptions
+
         validation_result = agent.validator.validate_all(output.dict())
         exceptions = exception_handler.detect_and_store(
             case_data=sample_input.dict(),
             output_data=output.dict(),
             validation_result=validation_result
         )
-        
+
         if exceptions:
             logger.warning(f"Found {len(exceptions)} exceptions")
             for exc in exceptions:
                 logger.warning(f"  - {exc.exception_type}: {exc.message}")
         else:
             logger.info("No exceptions detected")
-        
+
         logger.info("Demo complete!")
-        
+
     except Exception as e:
         logger.error(f"Error in main: {e}", exc_info=True)
         sys.exit(1)
 
-
 if __name__ == "__main__":
-    # Create logs directory
+
     Path("logs").mkdir(exist_ok=True)
-    
+
     main()

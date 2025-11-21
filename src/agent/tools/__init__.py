@@ -1,5 +1,3 @@
-"""Agent tools"""
-
 from .crm_tools import (
     create_crm_record_tool,
     update_crm_record_tool,
@@ -11,4 +9,3 @@ __all__ = [
     "update_crm_record_tool",
     "search_crm_records_tool",
 ]
-
