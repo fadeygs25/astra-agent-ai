@@ -24,8 +24,13 @@
    # Edit .env with your API keys
    ```
 
-5. **Run**
+5. **Run the standalone demo**
    ```bash
-   python src/main.py
+   python -m app.main_standalone
+   ```
+
+6. **Run the FastAPI server**
+   ```bash
+   python -m app.main
    ```
 
