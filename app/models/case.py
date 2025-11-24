@@ -1,0 +1,24 @@
+"""
+Case ORM model
+"""
+from sqlalchemy import Column, String, Float, JSON, DateTime
+from sqlalchemy.sql import func
+from datetime import datetime
+
+from app.db.base import Base
+
+
+class CaseModel(Base):
+    """Case database model"""
+    __tablename__ = "cases"
+
+    case_id = Column(String, primary_key=True, index=True)
+    status = Column(String, nullable=False, index=True)
+    confidence = Column(Float, nullable=False)
+    data = Column(JSON, default=dict)
+    timestamp = Column(DateTime, default=datetime.utcnow, server_default=func.now())
+    processing_time = Column(Float, nullable=True)
+    source = Column(String, nullable=True)
+    input_data = Column(JSON, default=dict)
+    metadata = Column(JSON, default=dict)
+

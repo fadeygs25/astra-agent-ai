@@ -1,0 +1,26 @@
+"""
+Exception-related Pydantic schemas
+"""
+from pydantic import BaseModel, Field
+from typing import Dict, Any, Optional
+from datetime import datetime
+
+from app.schemas.enums import ExceptionType, ExceptionSeverity
+
+
+class Exception(BaseModel):
+    """Exception schema"""
+    exception_id: str = Field(..., description="Unique exception identifier")
+    case_id: str = Field(..., description="Associated case ID")
+    exception_type: ExceptionType = Field(..., description="Exception type")
+    severity: ExceptionSeverity = Field(..., description="Severity level")
+    message: str = Field(..., description="Exception message")
+    details: Dict[str, Any] = Field(default_factory=dict, description="Exception details")
+    status: str = Field(default="open", description="Exception status: open, in_review, resolved, dismissed")
+    assigned_to: Optional[str] = Field(None, description="Assigned reviewer")
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    resolved_at: Optional[datetime] = Field(None)
+    resolution: Optional[str] = Field(None)
+    resolution_notes: Optional[str] = Field(None)
+
