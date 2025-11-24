@@ -2,9 +2,10 @@
 Exception ORM model
 """
 
-from sqlalchemy import Column, String, Text, JSON, DateTime
-from sqlalchemy.sql import func
 from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, String, Text
+from sqlalchemy.sql import func
 
 from app.db.base import Base
 

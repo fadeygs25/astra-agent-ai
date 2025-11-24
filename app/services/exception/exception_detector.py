@@ -1,8 +1,7 @@
-from typing import Dict, Any, List, Optional
 import logging
+from typing import Any, Dict, List, Optional
 
-from app.schemas import Exception, ExceptionType, ExceptionSeverity
-from app.core.config import settings
+from app.schemas import Exception, ExceptionSeverity, ExceptionType
 
 logger = logging.getLogger(__name__)
 

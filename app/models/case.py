@@ -2,9 +2,10 @@
 Case ORM model
 """
 
-from sqlalchemy import Column, String, Float, JSON, DateTime
-from sqlalchemy.sql import func
 from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, Float, String
+from sqlalchemy.sql import func
 
 from app.db.base import Base
 

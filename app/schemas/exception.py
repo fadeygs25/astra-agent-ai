@@ -2,11 +2,12 @@
 Exception-related Pydantic schemas
 """
 
-from pydantic import BaseModel, Field
-from typing import Dict, Any, Optional
 from datetime import datetime
+from typing import Any, Dict, Optional
 
-from app.schemas.enums import ExceptionType, ExceptionSeverity
+from pydantic import BaseModel, Field
+
+from app.schemas.enums import ExceptionSeverity, ExceptionType
 
 
 class Exception(BaseModel):

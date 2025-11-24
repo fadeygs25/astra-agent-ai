@@ -2,9 +2,10 @@
 Case-related Pydantic schemas
 """
 
-from pydantic import BaseModel, Field
-from typing import Dict, Any, Optional
 from datetime import datetime
+from typing import Any, Dict, Optional
+
+from pydantic import BaseModel, Field
 
 from app.schemas.enums import CaseStatus, InputSource
 

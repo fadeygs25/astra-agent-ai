@@ -1,11 +1,12 @@
-from typing import Dict, Any, List, Optional
-import logging
 import json
+import logging
+from typing import Any, Dict, List, Optional
 
-from app.schemas import TaskPlan
 from app.core.config import settings
+from app.schemas import TaskPlan
 
 logger = logging.getLogger(__name__)
+
 
 class TaskPlanner:
 
@@ -21,12 +22,14 @@ class TaskPlanner:
 
         if settings.LLM_PROVIDER == "openai":
             from openai import OpenAI
+
             if settings.OPENAI_API_KEY:
                 self.llm_client = OpenAI(api_key=settings.OPENAI_API_KEY)
             else:
                 logger.warning("OpenAI API key not configured")
         elif settings.LLM_PROVIDER == "anthropic":
             from anthropic import Anthropic
+
             if settings.ANTHROPIC_API_KEY:
                 self.llm_client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
             else:
@@ -40,7 +43,7 @@ class TaskPlanner:
         self,
         input_data: Dict[str, Any],
         context: Optional[Dict[str, Any]] = None,
-        rag_context: Optional[str] = None
+        rag_context: Optional[str] = None,
     ) -> TaskPlan:
 
         try:
@@ -64,7 +67,7 @@ class TaskPlanner:
         self,
         input_data: Dict[str, Any],
         context: Optional[Dict[str, Any]],
-        rag_context: Optional[str] = None
+        rag_context: Optional[str] = None,
     ) -> str:
 
         prompt = f"""
@@ -89,20 +92,21 @@ Create a step-by-step execution plan with:
 4. Dependencies between sub-tasks
 
 Return the plan as JSON with this structure:
-{
+{{
     "task_id": "unique_task_id",
     "sub_tasks": [
-        {
+        {{
             "step": 1,
             "description": "step description",
             "tool": "tool_name",
-            "inputs": {"key": "value"},
+            "inputs": {{"key": "value"}},
             "depends_on": []
-        }
+        }}
     ],
     "dependencies": [],
     "estimated_time": 0.0
-}
+}}
+"""
 
         if not self.llm_client:
             raise ValueError("LLM client not initialized")
@@ -111,11 +115,14 @@ Return the plan as JSON with this structure:
             response = self.llm_client.chat.completions.create(
                 model=settings.LLM_MODEL,
                 messages=[
-                    {"role": "system", "content": "You are a task planning assistant. Return only valid JSON."},
-                    {"role": "user", "content": prompt}
+                    {
+                        "role": "system",
+                        "content": "You are a task planning assistant. Return only valid JSON.",
+                    },
+                    {"role": "user", "content": prompt},
                 ],
                 temperature=0.3,
-                response_format={"type": "json_object"}
+                response_format={"type": "json_object"},
             )
             return response.choices[0].message.content
 
@@ -124,9 +131,7 @@ Return the plan as JSON with this structure:
                 model=settings.LLM_MODEL,
                 max_tokens=2000,
                 system="You are a task planning assistant. Return only valid JSON.",
-                messages=[
-                    {"role": "user", "content": prompt}
-                ]
+                messages=[{"role": "user", "content": prompt}],
             )
             return response.content[0].text
 
@@ -157,15 +162,15 @@ Return the plan as JSON with this structure:
                                     "description": {"type": "string"},
                                     "tool": {"type": "string"},
                                     "inputs": {"type": "object"},
-                                    "depends_on": {"type": "array", "items": {"type": "integer"}}
+                                    "depends_on": {"type": "array", "items": {"type": "integer"}},
                                 },
-                                "required": ["step", "description", "tool", "inputs"]
-                            }
+                                "required": ["step", "description", "tool", "inputs"],
+                            },
                         },
-                        "estimated_time": {"type": "number"}
+                        "estimated_time": {"type": "number"},
                     },
-                    "required": ["task_id", "sub_tasks"]
-                }
+                    "required": ["task_id", "sub_tasks"],
+                },
             }
         ]
 
@@ -174,11 +179,11 @@ Return the plan as JSON with this structure:
                 model=settings.LLM_MODEL,
                 messages=[
                     {"role": "system", "content": "You are a task planning assistant."},
-                    {"role": "user", "content": prompt}
+                    {"role": "user", "content": prompt},
                 ],
                 functions=functions,
                 function_call={"name": "create_task_plan"},
-                temperature=0.3
+                temperature=0.3,
             )
 
             message = response.choices[0].message
@@ -204,9 +209,9 @@ Return the plan as JSON with this structure:
                     "description": "Process input data",
                     "tool": "process_data",
                     "inputs": input_data,
-                    "depends_on": []
+                    "depends_on": [],
                 }
             ],
             dependencies=[],
-            estimated_time=1.0
+            estimated_time=1.0,
         )

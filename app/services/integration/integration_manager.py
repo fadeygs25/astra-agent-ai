@@ -1,9 +1,8 @@
-from typing import Dict, Any, Optional
 import logging
+from typing import Any, Dict, Optional
 
 from .crm_integration import CRMIntegration, SandboxCRMIntegration
 from .erp_integration import ERPIntegration, SandboxERPIntegration
-from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 

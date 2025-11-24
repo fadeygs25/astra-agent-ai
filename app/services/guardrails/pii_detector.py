@@ -1,6 +1,6 @@
-from typing import Dict, Any, List, Optional
 import logging
 import re
+from typing import Any, Dict, List, Optional
 
 try:
     from presidio_analyzer import AnalyzerEngine
@@ -127,7 +127,6 @@ class PIIDetector:
     def _basic_masking(self, text: str, entities: List[Dict[str, Any]]) -> str:
 
         masked_text = text
-        offset = 0
 
         sorted_entities = sorted(entities, key=lambda x: x["start"], reverse=True)
 

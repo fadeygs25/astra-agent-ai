@@ -1,9 +1,10 @@
-from typing import List, Dict, Any, Optional
 import logging
 from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from app.schemas import Exception
 
 from .exception_detector import ExceptionDetector
-from app.schemas import Exception, ExceptionType
 
 logger = logging.getLogger(__name__)
 

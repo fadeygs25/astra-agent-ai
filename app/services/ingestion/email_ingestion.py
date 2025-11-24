@@ -1,11 +1,11 @@
-import imaplib
 import email
-from email.header import decode_header
-from typing import List, Dict, Any, Optional
-from datetime import datetime
+import imaplib
 import logging
+from datetime import datetime
+from email.header import decode_header
+from typing import Any, Dict, List, Optional
 
-from app.schemas import StandardizedInput, InputSource
+from app.schemas import InputSource, StandardizedInput
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ class EmailIngestion:
             except Exception as e:
                 logger.error(f"Error disconnecting: {e}")
 
-    def fetch_unread_emails(self, limit: int = 10) -> List[StandardizedInput]:
+    def fetch_unread_emails(self, limit: int = 10) -> List[StandardizedInput]:  # noqa: C901
 
         if not self.mail:
             if not self.connect():

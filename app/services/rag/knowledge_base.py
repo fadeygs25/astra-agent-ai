@@ -1,7 +1,5 @@
-from typing import List, Dict, Any, Optional
 import logging
-from pathlib import Path
-import json
+from typing import Any, Dict, List, Optional
 
 try:
     import chromadb

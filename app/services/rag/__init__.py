@@ -1,7 +1,7 @@
 from .knowledge_base import KnowledgeBase
-from .retriever import Retriever
-from .rag_system import RAGSystem
 from .post_processor import RAGPostProcessor
+from .rag_system import RAGSystem
+from .retriever import Retriever
 
 __all__ = [
     "KnowledgeBase",

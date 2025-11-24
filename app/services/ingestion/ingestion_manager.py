@@ -1,11 +1,12 @@
-from typing import List, Optional, Dict, Any
 import logging
+from typing import Any, Dict, List, Optional
 
-from app.schemas import StandardizedInput, InputSource
-from .email_ingestion import EmailIngestion
-from .webhook_ingestion import WebhookIngestion
-from .pdf_processor import PDFProcessor
 from app.core.config import settings
+from app.schemas import StandardizedInput
+
+from .email_ingestion import EmailIngestion
+from .pdf_processor import PDFProcessor
+from .webhook_ingestion import WebhookIngestion
 
 logger = logging.getLogger(__name__)
 

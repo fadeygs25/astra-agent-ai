@@ -1,4 +1,4 @@
-.PHONY: format format-check lint lint-check type-check check install-dev clean
+.PHONY: format format-check lint lint-check type-check check install-dev setup-hooks clean
 
 # Format code with black and isort
 format:
@@ -34,6 +34,12 @@ check: format-check lint type-check
 # Install development dependencies
 install-dev:
 	pip install -r requirements.txt
+	pre-commit install
+
+# Setup pre-commit hooks (run after cloning repo)
+setup-hooks:
+	pre-commit install
+	pre-commit install --hook-type commit-msg
 
 # Clean Python cache files
 clean:

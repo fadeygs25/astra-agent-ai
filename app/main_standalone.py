@@ -2,6 +2,20 @@ import logging
 import sys
 from pathlib import Path
 
+from app.schemas import InputSource, StandardizedInput
+from app.services.agent.agent import Agent
+from app.services.agent.tool_calling import ToolCalling
+from app.services.agent.tools.crm_tools import (
+    create_crm_record_tool,
+    search_crm_records_tool,
+    update_crm_record_tool,
+)
+from app.services.exception.exception_handler import ExceptionHandler
+from app.services.guardrails.guardrails_pipeline import GuardrailsPipeline
+from app.services.ingestion.ingestion_manager import IngestionManager
+from app.services.integration.integration_manager import IntegrationManager
+from app.services.rag.rag_system import RAGSystem
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -9,20 +23,6 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
-
-from app.services.ingestion.ingestion_manager import IngestionManager
-from app.services.agent.agent import Agent
-from app.services.agent.tool_calling import ToolCalling
-from app.services.agent.tools.crm_tools import (
-    create_crm_record_tool,
-    update_crm_record_tool,
-    search_crm_records_tool,
-)
-from app.services.rag.rag_system import RAGSystem
-from app.services.guardrails.guardrails_pipeline import GuardrailsPipeline
-from app.services.exception.exception_handler import ExceptionHandler
-from app.services.integration.integration_manager import IntegrationManager
-from app.schemas import StandardizedInput, InputSource
 
 logger.info("Astra Agent AI - Starting...")
 
@@ -107,6 +107,8 @@ def main():
         logger.info("Initializing components...")
 
         ingestion_manager = IngestionManager()
+        logger.info("Ingestion manager initialized with %s", ingestion_manager.__class__.__name__)
+
         integration_manager = IntegrationManager()
         tool_calling = ToolCalling()
         create_sample_tools(tool_calling, integration_manager)
@@ -134,30 +136,32 @@ def main():
 
         output = agent.process(sample_input, use_rag=True)
 
-        logger.info(f"Processing complete:")
-        logger.info(f"  Case ID: {output.case_id}")
-        logger.info(f"  Status: {output.status}")
-        logger.info(f"  Confidence: {output.confidence:.2f}")
-        logger.info(f"  Processing Time: {output.processing_time:.2f}s")
+        logger.info("Processing complete:")
+        logger.info("  Case ID: %s", output.case_id)
+        logger.info("  Status: %s", output.status)
+        logger.info("  Confidence: %.2f", output.confidence)
+        logger.info("  Processing Time: %.2fs", output.processing_time)
 
         if "guardrails" in output.data:
             guardrails_info = output.data["guardrails"]
-            logger.info(f"Guardrails Results:")
+            logger.info("Guardrails Results:")
             if guardrails_info.get("input", {}).get("pii_detected"):
                 logger.info(
-                    f"  PII Detected: {len(guardrails_info['input'].get('pii_entities', []))} entities"
+                    "  PII Detected: %d entities",
+                    len(guardrails_info["input"].get("pii_entities", [])),
                 )
             if guardrails_info.get("output"):
                 output_guard = guardrails_info["output"]
-                logger.info(f"  Schema Valid: {output_guard.get('schema_valid', False)}")
+                logger.info("  Schema Valid: %s", output_guard.get("schema_valid", False))
                 logger.info(
-                    f"  Rule Action: {output_guard.get('rule_evaluation', {}).get('action', 'N/A')}"
+                    "  Rule Action: %s",
+                    output_guard.get("rule_evaluation", {}).get("action", "N/A"),
                 )
-                logger.info(f"  Approved: {output_guard.get('approved', False)}")
+                logger.info("  Approved: %s", output_guard.get("approved", False))
                 if output_guard.get("requires_escalation"):
-                    logger.warning(f"  ⚠️  Requires Escalation")
+                    logger.warning("  ⚠️  Requires Escalation")
                 if output_guard.get("requires_approval"):
-                    logger.warning(f"  ⚠️  Requires Manual Approval")
+                    logger.warning("  ⚠️  Requires Manual Approval")
 
         validation_result = agent.validator.validate_all(output.dict())
         exceptions = exception_handler.detect_and_store(
@@ -167,9 +171,9 @@ def main():
         )
 
         if exceptions:
-            logger.warning(f"Found {len(exceptions)} exceptions")
+            logger.warning("Found %d exceptions", len(exceptions))
             for exc in exceptions:
-                logger.warning(f"  - {exc.exception_type}: {exc.message}")
+                logger.warning("  - %s: %s", exc.exception_type, exc.message)
         else:
             logger.info("No exceptions detected")
 

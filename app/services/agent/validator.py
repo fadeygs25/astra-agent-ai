@@ -1,5 +1,6 @@
-from typing import Dict, Any, List, Tuple, Optional
 import logging
+from typing import Any, Dict, List, Optional, Tuple
+
 from pydantic import ValidationError
 
 from app.schemas import OutputSchema
@@ -18,7 +19,7 @@ class Validator:
 
         try:
 
-            validated = self.schema_validator(**output)
+            self.schema_validator(**output)
             return True, None, None
 
         except ValidationError as e:

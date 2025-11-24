@@ -1,6 +1,6 @@
-from typing import Dict, Any, List, Optional
-from pathlib import Path
 import logging
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 try:
     import pdfplumber
@@ -17,8 +17,9 @@ try:
 except ImportError:
     PYPDF2_AVAILABLE = False
 
-from app.schemas import StandardizedInput, InputSource
 from datetime import datetime
+
+from app.schemas import InputSource, StandardizedInput
 
 logger = logging.getLogger(__name__)
 

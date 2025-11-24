@@ -2,13 +2,14 @@
 Case endpoints
 """
 
-from typing import List, Optional, Dict, Any
-from fastapi import APIRouter, HTTPException, Query, Depends
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
 from app import crud
-from app.schemas.case import StandardizedInput, OutputSchema
+from app.api.deps import get_db
+from app.schemas.case import OutputSchema, StandardizedInput
 
 router = APIRouter()
 

@@ -1,14 +1,15 @@
-from typing import Dict, Any, Optional
 import logging
 import time
 from datetime import datetime
+from typing import Any, Dict, Optional
 
-from app.schemas import StandardizedInput, OutputSchema, CaseStatus
+from app.schemas import CaseStatus, OutputSchema, StandardizedInput
+from app.services.guardrails.guardrails_pipeline import GuardrailsPipeline
+from app.services.rag.rag_system import RAGSystem
+
 from .task_planner import TaskPlanner
 from .tool_calling import ToolCalling
 from .validator import Validator
-from app.services.rag.rag_system import RAGSystem
-from app.services.guardrails.guardrails_pipeline import GuardrailsPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +143,7 @@ class Agent:
             return f"What are the rules and processes for: {subject}"
         elif body:
 
-            return f"What are the rules and processes related to this request?"
+            return "What are the rules and processes related to this request?"
         else:
             return "What are the general business rules and processes?"
 

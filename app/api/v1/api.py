@@ -4,7 +4,7 @@ Main API router for v1
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import exceptions, cases, health
+from app.api.v1.endpoints import cases, exceptions, health
 
 api_router = APIRouter()
 

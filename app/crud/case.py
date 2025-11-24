@@ -3,11 +3,12 @@ CRUD operations for cases
 """
 
 from typing import Optional
+
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
 from app.models.case import CaseModel
-from app.schemas.case import StandardizedInput, OutputSchema
+from app.schemas.case import OutputSchema, StandardizedInput
 
 
 class CRUDCase(CRUDBase[CaseModel, StandardizedInput, OutputSchema]):

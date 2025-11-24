@@ -1,6 +1,6 @@
-from typing import Dict, Any, List, Callable, Optional
 import logging
-from abc import ABC, abstractmethod
+from abc import ABC
+from typing import Any, Callable, Dict, List
 
 logger = logging.getLogger(__name__)
 

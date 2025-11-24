@@ -1,6 +1,5 @@
-import pytest
 from src.ingestion.pdf_processor import PDFProcessor
-from src.models.schemas import StandardizedInput, InputSource
+from src.models.schemas import InputSource, StandardizedInput
 
 
 def test_pdf_processor_initialization():

@@ -1,7 +1,7 @@
-from .pii_detector import PIIDetector
-from .rule_engine import RuleEngine, Rule
-from .schema_guard import SchemaGuard
 from .guardrails_pipeline import GuardrailsPipeline
+from .pii_detector import PIIDetector
+from .rule_engine import Rule, RuleEngine
+from .schema_guard import SchemaGuard
 
 __all__ = [
     "PIIDetector",

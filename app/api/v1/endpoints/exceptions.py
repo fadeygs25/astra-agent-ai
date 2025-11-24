@@ -2,16 +2,15 @@
 Exception endpoints
 """
 
-from typing import List, Optional, Dict, Any
 from datetime import datetime
-from fastapi import APIRouter, HTTPException, Query, Body, Depends
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
 from app import crud
-from app.schemas.exception import Exception as ExceptionSchema
-from app.schemas.enums import ExceptionType, ExceptionSeverity
+from app.api.deps import get_db
 
 router = APIRouter()
 

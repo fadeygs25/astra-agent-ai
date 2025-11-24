@@ -1,5 +1,5 @@
-from typing import List, Dict, Any, Optional
 import logging
+from typing import Any, Dict, List, Optional
 
 try:
     from openai import OpenAI
@@ -10,8 +10,9 @@ except ImportError:
 
 from sentence_transformers import SentenceTransformer
 
-from .knowledge_base import KnowledgeBase
 from app.core.config import settings
+
+from .knowledge_base import KnowledgeBase
 
 logger = logging.getLogger(__name__)
 

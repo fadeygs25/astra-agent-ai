@@ -2,8 +2,8 @@
 Helper utilities
 """
 
-from typing import Any, Dict
 import json
+from typing import Any, Dict
 
 
 def json_serializer(obj: Any) -> str:
