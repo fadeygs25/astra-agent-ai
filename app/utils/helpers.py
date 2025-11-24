@@ -6,7 +6,7 @@ import json
 from typing import Any, Dict
 
 
-def json_serializer(obj: Any) -> str:
+def json_serializer(obj: Any) -> Any:
     """JSON serializer for objects not serializable by default json code"""
     if hasattr(obj, "isoformat"):
         return obj.isoformat()
