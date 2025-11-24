@@ -22,3 +22,4 @@ class CaseModel(Base):
     input_data = Column(JSON, default=dict)
     metadata = Column(JSON, default=dict)
 
+

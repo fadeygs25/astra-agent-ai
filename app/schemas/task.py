@@ -12,3 +12,4 @@ class TaskPlan(BaseModel):
     dependencies: List[str] = Field(default_factory=list, description="Task dependencies")
     estimated_time: Optional[float] = Field(None, description="Estimated time in seconds")
 
+

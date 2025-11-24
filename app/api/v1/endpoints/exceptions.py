@@ -2,7 +2,9 @@
 Exception endpoints
 """
 from typing import List, Optional, Dict, Any
+from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query, Body, Depends
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
@@ -37,13 +39,21 @@ async def list_exceptions(
         # Apply additional filters
         results = []
         for exc in exceptions:
-            if exception_type and exc.exception_type != exception_type:
+            # Handle enum comparison
+            exc_type = exc.exception_type.value if hasattr(exc.exception_type, 'value') else exc.exception_type
+            exc_severity = exc.severity.value if hasattr(exc.severity, 'value') else exc.severity
+            
+            if exception_type and exc_type != exception_type:
                 continue
-            if severity and exc.severity != severity:
+            if severity and exc_severity != severity:
                 continue
             if assigned_to and exc.assigned_to != assigned_to:
                 continue
             results.append(_exception_to_dict(exc))
+        
+        # Apply pagination if not already applied
+        if not case_id and not status:
+            results = results[offset:offset + limit]
         
         return results
     except Exception as e:
@@ -67,6 +77,7 @@ async def get_exception(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/stats", response_model=Dict[str, Any])
 @router.get("/stats/summary", response_model=Dict[str, Any])
 async def get_exception_stats(
     db: Session = Depends(get_db)
@@ -86,8 +97,8 @@ async def get_exception_stats(
         
         for exc in all_exceptions:
             status = exc.status
-            exc_type = exc.exception_type
-            severity = exc.severity
+            exc_type = exc.exception_type.value if hasattr(exc.exception_type, 'value') else exc.exception_type
+            severity = exc.severity.value if hasattr(exc.severity, 'value') else exc.severity
             
             stats["by_status"][status] = stats["by_status"].get(status, 0) + 1
             stats["by_type"][exc_type] = stats["by_type"].get(exc_type, 0) + 1
@@ -117,6 +128,7 @@ async def assign_exception(
         
         exception.assigned_to = assignee
         exception.status = "assigned"
+        exception.updated_at = datetime.utcnow()
         db.commit()
         db.refresh(exception)
         
@@ -125,9 +137,6 @@ async def assign_exception(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-from pydantic import BaseModel
 
 
 class ResolveRequest(BaseModel):
@@ -150,8 +159,40 @@ async def resolve_exception(
         exception.status = "resolved"
         exception.resolution = request.resolution
         exception.resolution_notes = request.notes
-        from datetime import datetime
         exception.resolved_at = datetime.utcnow()
+        exception.updated_at = datetime.utcnow()
+        db.commit()
+        db.refresh(exception)
+        
+        return _exception_to_dict(exception)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class StatusUpdateRequest(BaseModel):
+    status: str
+
+
+@router.put("/{exception_id}/status", response_model=Dict[str, Any])
+async def update_exception_status(
+    exception_id: str,
+    request: StatusUpdateRequest = Body(...),
+    db: Session = Depends(get_db)
+):
+    """Update exception status"""
+    try:
+        exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
+        if not exception:
+            raise HTTPException(status_code=404, detail="Exception not found")
+        
+        exception.status = request.status
+        exception.updated_at = datetime.utcnow()
+        
+        if request.status == "resolved" and not exception.resolved_at:
+            exception.resolved_at = datetime.utcnow()
+        
         db.commit()
         db.refresh(exception)
         
@@ -164,11 +205,15 @@ async def resolve_exception(
 
 def _exception_to_dict(exception) -> Dict[str, Any]:
     """Convert Exception model to dictionary"""
+    # Handle enum values
+    exc_type = exception.exception_type.value if hasattr(exception.exception_type, 'value') else exception.exception_type
+    exc_severity = exception.severity.value if hasattr(exception.severity, 'value') else exception.severity
+    
     return {
         "exception_id": exception.exception_id,
         "case_id": exception.case_id,
-        "exception_type": exception.exception_type,
-        "severity": exception.severity,
+        "exception_type": exc_type,
+        "severity": exc_severity,
         "message": exception.message,
         "details": exception.details,
         "status": exception.status,

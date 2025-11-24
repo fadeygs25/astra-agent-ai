@@ -12,3 +12,4 @@ class RAGResult(BaseModel):
     sources: List[str] = Field(..., description="Unique source identifiers")
     retrieval_score: Optional[float] = Field(None, description="Retrieval relevance score")
 
+

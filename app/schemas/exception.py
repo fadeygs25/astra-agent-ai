@@ -24,3 +24,4 @@ class Exception(BaseModel):
     resolution: Optional[str] = Field(None)
     resolution_notes: Optional[str] = Field(None)
 
+

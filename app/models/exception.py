@@ -26,3 +26,4 @@ class ExceptionModel(Base):
     resolution = Column(Text, nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
+

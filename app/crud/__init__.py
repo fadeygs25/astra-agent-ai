@@ -7,3 +7,4 @@ from app.crud.case import case as crud_case
 
 __all__ = ["CRUDBase", "crud_exception", "crud_case"]
 
+

@@ -6,3 +6,4 @@ from app.models.case import CaseModel
 
 __all__ = ["ExceptionModel", "CaseModel"]
 
+

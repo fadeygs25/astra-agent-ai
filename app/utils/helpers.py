@@ -26,3 +26,4 @@ def dict_to_json_string(data: Dict[str, Any]) -> str:
     """Convert dictionary to JSON string"""
     return json.dumps(data, default=json_serializer)
 
+
