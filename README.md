@@ -4,12 +4,12 @@
 
 1. **Install Python 3.9+**
    ```bash
-   python --version
+   python3 --version
    ```
 
 2. **Create virtual environment (recommended)**
    ```bash
-   python -m venv venv
+   python3 -m venv venv
    source venv/bin/activate
    ```
 
@@ -26,11 +26,11 @@
 
 5. **Run the standalone demo**
    ```bash
-   python -m app.main_standalone
+   python3 -m app.main_standalone
    ```
 
 6. **Run the FastAPI server**
    ```bash
-   python -m app.main
+   python3 -m app.main
    ```
 

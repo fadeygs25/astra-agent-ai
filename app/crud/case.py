@@ -19,6 +19,19 @@ class CRUDCase(CRUDBase[CaseModel, StandardizedInput, OutputSchema]):
     def get_by_case_id(self, db: Session, *, case_id: str) -> Optional[CaseModel]:
         """Get case by case_id (alias for get)"""
         return self.get(db, case_id=case_id)
+    
+    def create(self, db: Session, *, obj_in: StandardizedInput) -> CaseModel:
+        """Create a new case, mapping metadata to case_metadata"""
+        from fastapi.encoders import jsonable_encoder
+        obj_in_data = jsonable_encoder(obj_in)
+        # Map metadata from schema to case_metadata in model
+        if "metadata" in obj_in_data:
+            obj_in_data["case_metadata"] = obj_in_data.pop("metadata")
+        db_obj = self.model(**obj_in_data)
+        db.add(db_obj)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
 
 
 case = CRUDCase(CaseModel)

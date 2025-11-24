@@ -20,6 +20,6 @@ class CaseModel(Base):
     processing_time = Column(Float, nullable=True)
     source = Column(String, nullable=True)
     input_data = Column(JSON, default=dict)
-    metadata = Column(JSON, default=dict)
+    case_metadata = Column(JSON, default=dict)
 
 

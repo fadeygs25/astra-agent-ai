@@ -55,7 +55,7 @@ async def get_case(
             "processing_time": case.processing_time,
             "source": case.source,
             "input_data": case.input_data,
-            "metadata": case.metadata
+            "metadata": case.case_metadata
         }
     except HTTPException:
         raise
