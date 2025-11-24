@@ -1,6 +1,7 @@
 """
 Case ORM model
 """
+
 from sqlalchemy import Column, String, Float, JSON, DateTime
 from sqlalchemy.sql import func
 from datetime import datetime
@@ -10,6 +11,7 @@ from app.db.base import Base
 
 class CaseModel(Base):
     """Case database model"""
+
     __tablename__ = "cases"
 
     case_id = Column(String, primary_key=True, index=True)
@@ -21,5 +23,3 @@ class CaseModel(Base):
     source = Column(String, nullable=True)
     input_data = Column(JSON, default=dict)
     case_metadata = Column(JSON, default=dict)
-
-

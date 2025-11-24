@@ -9,6 +9,7 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
 class IngestionManager:
 
     def __init__(self):
@@ -22,7 +23,7 @@ class IngestionManager:
                 imap_port=settings.EMAIL_IMAP_PORT,
                 user=settings.EMAIL_USER,
                 password=settings.EMAIL_PASSWORD,
-                folder=settings.EMAIL_FOLDER
+                folder=settings.EMAIL_FOLDER,
             )
 
         if settings.WEBHOOK_SECRET:
@@ -41,9 +42,7 @@ class IngestionManager:
             return []
 
     def ingest_from_webhook(
-        self,
-        payload: Dict[str, Any],
-        headers: Dict[str, str]
+        self, payload: Dict[str, Any], headers: Dict[str, str]
     ) -> Optional[StandardizedInput]:
 
         if not self.webhook_ingestion:
@@ -56,7 +55,9 @@ class IngestionManager:
             logger.error(f"Error ingesting from webhook: {e}")
             return None
 
-    def ingest_from_pdf(self, pdf_path: str, case_id: Optional[str] = None) -> Optional[StandardizedInput]:
+    def ingest_from_pdf(
+        self, pdf_path: str, case_id: Optional[str] = None
+    ) -> Optional[StandardizedInput]:
 
         try:
             return self.pdf_processor.process_pdf(pdf_path, case_id)

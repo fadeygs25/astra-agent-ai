@@ -9,15 +9,11 @@ from app.schemas import StandardizedInput, InputSource
 
 logger = logging.getLogger(__name__)
 
+
 class EmailIngestion:
 
     def __init__(
-        self,
-        imap_server: str,
-        imap_port: int,
-        user: str,
-        password: str,
-        folder: str = "INBOX"
+        self, imap_server: str, imap_port: int, user: str, password: str, folder: str = "INBOX"
     ):
         self.imap_server = imap_server
         self.imap_port = imap_port
@@ -55,8 +51,8 @@ class EmailIngestion:
 
         try:
 
-            status, messages = self.mail.search(None, 'UNSEEN')
-            if status != 'OK':
+            status, messages = self.mail.search(None, "UNSEEN")
+            if status != "OK":
                 logger.warning("No unread emails found")
                 return []
 
@@ -86,8 +82,8 @@ class EmailIngestion:
 
         try:
 
-            status, msg_data = self.mail.fetch(email_id, '(RFC822)')
-            if status != 'OK':
+            status, msg_data = self.mail.fetch(email_id, "(RFC822)")
+            if status != "OK":
                 return None
 
             email_body = msg_data[0][1]
@@ -109,17 +105,13 @@ class EmailIngestion:
                 case_id=case_id,
                 source=InputSource.EMAIL,
                 timestamp=datetime.now(),
-                input_data={
-                    "subject": subject or "",
-                    "body": body,
-                    "attachments": attachments
-                },
+                input_data={"subject": subject or "", "body": body, "attachments": attachments},
                 metadata={
                     "sender": sender,
                     "date": date,
                     "message_id": message_id,
-                    "email_id": email_id.decode()
-                }
+                    "email_id": email_id.decode(),
+                },
             )
 
         except Exception as e:
@@ -139,7 +131,7 @@ class EmailIngestion:
                     if encoding:
                         decoded_string += part.decode(encoding)
                     else:
-                        decoded_string += part.decode('utf-8', errors='ignore')
+                        decoded_string += part.decode("utf-8", errors="ignore")
                 else:
                     decoded_string += part
             return decoded_string
@@ -158,12 +150,12 @@ class EmailIngestion:
 
                 if content_type == "text/plain" and "attachment" not in content_disposition:
                     try:
-                        body += part.get_payload(decode=True).decode('utf-8', errors='ignore')
+                        body += part.get_payload(decode=True).decode("utf-8", errors="ignore")
                     except Exception:
                         pass
         else:
             try:
-                body = email_message.get_payload(decode=True).decode('utf-8', errors='ignore')
+                body = email_message.get_payload(decode=True).decode("utf-8", errors="ignore")
             except Exception:
                 body = str(email_message.get_payload())
 
@@ -180,10 +172,16 @@ class EmailIngestion:
                 if "attachment" in content_disposition:
                     filename = part.get_filename()
                     if filename:
-                        attachments.append({
-                            "filename": filename,
-                            "content_type": part.get_content_type(),
-                            "size": len(part.get_payload(decode=True)) if part.get_payload(decode=True) else 0
-                        })
+                        attachments.append(
+                            {
+                                "filename": filename,
+                                "content_type": part.get_content_type(),
+                                "size": (
+                                    len(part.get_payload(decode=True))
+                                    if part.get_payload(decode=True)
+                                    else 0
+                                ),
+                            }
+                        )
 
         return attachments

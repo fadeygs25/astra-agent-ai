@@ -4,16 +4,14 @@ import re
 
 logger = logging.getLogger(__name__)
 
+
 class RAGPostProcessor:
 
     def __init__(self):
         pass
 
     def process(
-        self,
-        answer: str,
-        citations: List[Dict[str, Any]],
-        documents: List[Dict[str, Any]]
+        self, answer: str, citations: List[Dict[str, Any]], documents: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
 
         extracted_citations = self._extract_citations_from_answer(answer)
@@ -28,7 +26,7 @@ class RAGPostProcessor:
             "answer": enhanced_answer,
             "citations": ranked_citations,
             "extracted_citations": extracted_citations,
-            "verified": len(verified_citations) > 0
+            "verified": len(verified_citations) > 0,
         }
 
     def _extract_citations_from_answer(self, answer: str) -> List[Dict[str, Any]]:
@@ -36,26 +34,26 @@ class RAGPostProcessor:
         citations = []
 
         patterns = [
-            r'\[(\d+)\]',
-            r'\(([^)]+)\)',
-            r'Source:\s*([^\n]+)',
+            r"\[(\d+)\]",
+            r"\(([^)]+)\)",
+            r"Source:\s*([^\n]+)",
         ]
 
         for pattern in patterns:
             matches = re.finditer(pattern, answer)
             for match in matches:
-                citations.append({
-                    "reference": match.group(0),
-                    "value": match.group(1),
-                    "position": match.start()
-                })
+                citations.append(
+                    {
+                        "reference": match.group(0),
+                        "value": match.group(1),
+                        "position": match.start(),
+                    }
+                )
 
         return citations
 
     def _verify_citations(
-        self,
-        extracted_citations: List[Dict[str, Any]],
-        documents: List[Dict[str, Any]]
+        self, extracted_citations: List[Dict[str, Any]], documents: List[Dict[str, Any]]
     ) -> List[Dict[str, Any]]:
 
         verified = []
@@ -65,19 +63,13 @@ class RAGPostProcessor:
 
             for i, doc in enumerate(documents, 1):
                 if str(i) == value or doc.get("metadata", {}).get("source", "") == value:
-                    verified.append({
-                        **citation,
-                        "document_index": i,
-                        "document": doc
-                    })
+                    verified.append({**citation, "document_index": i, "document": doc})
                     break
 
         return verified
 
     def _enhance_answer_with_citations(
-        self,
-        answer: str,
-        verified_citations: List[Dict[str, Any]]
+        self, answer: str, verified_citations: List[Dict[str, Any]]
     ) -> str:
 
         if not verified_citations:
@@ -85,7 +77,9 @@ class RAGPostProcessor:
 
         enhanced = answer
 
-        sorted_citations = sorted(verified_citations, key=lambda x: x.get("position", 0), reverse=True)
+        sorted_citations = sorted(
+            verified_citations, key=lambda x: x.get("position", 0), reverse=True
+        )
 
         for citation in sorted_citations:
             ref = citation.get("reference", "")
@@ -98,16 +92,10 @@ class RAGPostProcessor:
         return enhanced
 
     def _rank_citations(
-        self,
-        citations: List[Dict[str, Any]],
-        documents: List[Dict[str, Any]]
+        self, citations: List[Dict[str, Any]], documents: List[Dict[str, Any]]
     ) -> List[Dict[str, Any]]:
 
-        ranked = sorted(
-            citations,
-            key=lambda x: x.get("score", 0.0),
-            reverse=True
-        )
+        ranked = sorted(citations, key=lambda x: x.get("score", 0.0), reverse=True)
 
         return ranked
 
@@ -132,10 +120,7 @@ class RAGPostProcessor:
         return markdown
 
     def validate_answer_quality(
-        self,
-        answer: str,
-        question: str,
-        documents: List[Dict[str, Any]]
+        self, answer: str, question: str, documents: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
 
         quality_metrics = {
@@ -144,12 +129,16 @@ class RAGPostProcessor:
             "min_length": 50,
             "max_length": 2000,
             "documents_used": len(documents),
-            "quality_score": 0.0
+            "quality_score": 0.0,
         }
 
         score = 0.0
 
-        if quality_metrics["min_length"] <= quality_metrics["answer_length"] <= quality_metrics["max_length"]:
+        if (
+            quality_metrics["min_length"]
+            <= quality_metrics["answer_length"]
+            <= quality_metrics["max_length"]
+        ):
             score += 0.3
 
         if quality_metrics["has_citations"]:

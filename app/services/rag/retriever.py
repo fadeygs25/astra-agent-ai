@@ -3,6 +3,7 @@ import logging
 
 try:
     from openai import OpenAI
+
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
@@ -13,6 +14,7 @@ from .knowledge_base import KnowledgeBase
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
 
 class Retriever:
 
@@ -43,10 +45,7 @@ class Retriever:
         try:
             if self.embedding_provider == "openai" and OPENAI_AVAILABLE:
                 client = OpenAI(api_key=settings.OPENAI_API_KEY)
-                response = client.embeddings.create(
-                    model=settings.EMBEDDING_MODEL,
-                    input=text
-                )
+                response = client.embeddings.create(model=settings.EMBEDDING_MODEL, input=text)
                 return response.data[0].embedding
             elif self.embedding_model:
                 return self.embedding_model.encode(text).tolist()
@@ -58,10 +57,7 @@ class Retriever:
             return []
 
     def retrieve(
-        self,
-        query: str,
-        top_k: int = 5,
-        filter_metadata: Optional[Dict[str, Any]] = None
+        self, query: str, top_k: int = 5, filter_metadata: Optional[Dict[str, Any]] = None
     ) -> List[Dict[str, Any]]:
 
         try:
@@ -72,9 +68,7 @@ class Retriever:
                 return []
 
             documents = self.knowledge_base.search(
-                query_embedding=query_embedding,
-                top_k=top_k,
-                filter_metadata=filter_metadata
+                query_embedding=query_embedding, top_k=top_k, filter_metadata=filter_metadata
             )
 
             return documents

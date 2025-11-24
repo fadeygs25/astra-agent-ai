@@ -1,6 +1,7 @@
 """
 Case-related Pydantic schemas
 """
+
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional
 from datetime import datetime
@@ -10,6 +11,7 @@ from app.schemas.enums import CaseStatus, InputSource
 
 class StandardizedInput(BaseModel):
     """Standardized input schema for case processing"""
+
     case_id: str = Field(..., description="Unique case identifier")
     source: InputSource = Field(..., description="Input source type")
     timestamp: datetime = Field(default_factory=datetime.now)
@@ -25,18 +27,16 @@ class StandardizedInput(BaseModel):
                 "input_data": {
                     "subject": "Claim Request",
                     "body": "I need to file a claim...",
-                    "attachments": []
+                    "attachments": [],
                 },
-                "metadata": {
-                    "sender": "user@example.com",
-                    "received_at": "2024-01-01T00:00:00Z"
-                }
+                "metadata": {"sender": "user@example.com", "received_at": "2024-01-01T00:00:00Z"},
             }
         }
 
 
 class OutputSchema(BaseModel):
     """Output schema for processed cases"""
+
     case_id: str = Field(..., description="Case identifier")
     status: CaseStatus = Field(..., description="Processing status")
     confidence: float = Field(..., ge=0.0, le=1.0, description="Confidence score")
@@ -50,13 +50,8 @@ class OutputSchema(BaseModel):
                 "case_id": "case_123",
                 "status": "completed",
                 "confidence": 0.95,
-                "data": {
-                    "extracted_fields": {},
-                    "decision": "approved"
-                },
+                "data": {"extracted_fields": {}, "decision": "approved"},
                 "timestamp": "2024-01-01T00:00:00Z",
-                "processing_time": 2.5
+                "processing_time": 2.5,
             }
         }
-
-

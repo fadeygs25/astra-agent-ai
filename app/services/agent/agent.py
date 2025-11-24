@@ -12,6 +12,7 @@ from app.services.guardrails.guardrails_pipeline import GuardrailsPipeline
 
 logger = logging.getLogger(__name__)
 
+
 class Agent:
 
     def __init__(
@@ -20,7 +21,7 @@ class Agent:
         tool_calling: Optional[ToolCalling] = None,
         validator: Optional[Validator] = None,
         rag_system: Optional[RAGSystem] = None,
-        guardrails: Optional[GuardrailsPipeline] = None
+        guardrails: Optional[GuardrailsPipeline] = None,
     ):
         self.task_planner = task_planner or TaskPlanner()
         self.tool_calling = tool_calling or ToolCalling()
@@ -36,7 +37,7 @@ class Agent:
         self,
         input_data: StandardizedInput,
         context: Optional[Dict[str, Any]] = None,
-        use_rag: bool = True
+        use_rag: bool = True,
     ) -> OutputSchema:
 
         start_time = time.time()
@@ -46,7 +47,9 @@ class Agent:
 
             input_guardrails_result = self.guardrails.process_input(input_data.dict())
             if input_guardrails_result.get("pii_detected"):
-                logger.info(f"PII detected in input: {len(input_guardrails_result.get('pii_entities', []))} entities")
+                logger.info(
+                    f"PII detected in input: {len(input_guardrails_result.get('pii_entities', []))} entities"
+                )
 
             rag_context = None
             if use_rag and self.rag_system:
@@ -54,25 +57,19 @@ class Agent:
 
                     question = self._generate_rag_question(input_data)
                     rag_result = self.rag_system.query(question, top_k=3)
-                    rag_context = f"Knowledge: {rag_result.answer}\nSources: {', '.join(rag_result.sources)}"
+                    rag_context = (
+                        f"Knowledge: {rag_result.answer}\nSources: {', '.join(rag_result.sources)}"
+                    )
                     logger.debug(f"RAG context retrieved: {len(rag_context)} chars")
                 except Exception as e:
                     logger.warning(f"RAG query failed: {e}, continuing without RAG")
 
-            plan = self.task_planner.plan_task(
-                input_data.input_data,
-                context,
-                rag_context
-            )
+            plan = self.task_planner.plan_task(input_data.input_data, context, rag_context)
             logger.debug(f"Task plan created: {plan.task_id}")
 
             execution_results = self._execute_plan(plan, input_data)
 
-            output_data = self._build_output(
-                input_data,
-                execution_results,
-                plan
-            )
+            output_data = self._build_output(input_data, execution_results, plan)
 
             validation_result = self.validator.validate_all(output_data.dict())
 
@@ -81,16 +78,20 @@ class Agent:
             preliminary_status = self._determine_status(validation_result, confidence)
             guardrails_output_data = {
                 "case_id": input_data.case_id,
-                "status": preliminary_status.value if hasattr(preliminary_status, 'value') else str(preliminary_status),
+                "status": (
+                    preliminary_status.value
+                    if hasattr(preliminary_status, "value")
+                    else str(preliminary_status)
+                ),
                 "confidence": confidence,
                 "data": output_data.dict(),
-                **output_data.dict()
+                **output_data.dict(),
             }
 
             output_guardrails_result = self.guardrails.process_output(guardrails_output_data)
-            
+
             validation_result["guardrails"] = output_guardrails_result
-            
+
             if output_guardrails_result.get("requires_escalation"):
                 logger.warning(f"Case {input_data.case_id} requires escalation based on rules")
             if output_guardrails_result.get("requires_approval"):
@@ -102,7 +103,7 @@ class Agent:
 
             output_data["guardrails"] = {
                 "input": input_guardrails_result,
-                "output": output_guardrails_result
+                "output": output_guardrails_result,
             }
 
             output = OutputSchema(
@@ -111,10 +112,12 @@ class Agent:
                 confidence=confidence,
                 data=output_data.dict(),
                 timestamp=datetime.now(),
-                processing_time=processing_time
+                processing_time=processing_time,
             )
 
-            logger.info(f"Case {input_data.case_id} processed: {status} (confidence: {confidence:.2f})")
+            logger.info(
+                f"Case {input_data.case_id} processed: {status} (confidence: {confidence:.2f})"
+            )
 
             return output
 
@@ -127,7 +130,7 @@ class Agent:
                 confidence=0.0,
                 data={"error": str(e)},
                 timestamp=datetime.now(),
-                processing_time=time.time() - start_time
+                processing_time=time.time() - start_time,
             )
 
     def _generate_rag_question(self, input_data: StandardizedInput) -> str:
@@ -143,11 +146,7 @@ class Agent:
         else:
             return "What are the general business rules and processes?"
 
-    def _execute_plan(
-        self,
-        plan,
-        input_data: StandardizedInput
-    ) -> Dict[str, Any]:
+    def _execute_plan(self, plan, input_data: StandardizedInput) -> Dict[str, Any]:
 
         results = {}
 
@@ -167,20 +166,19 @@ class Agent:
         return results
 
     def _build_output(
-        self,
-        input_data: StandardizedInput,
-        execution_results: Dict[str, Any],
-        plan
+        self, input_data: StandardizedInput, execution_results: Dict[str, Any], plan
     ) -> Dict[str, Any]:
 
         output_data = {
             "input": input_data.input_data,
             "execution_results": execution_results,
-            "plan": plan.dict() if hasattr(plan, 'dict') else plan
+            "plan": plan.dict() if hasattr(plan, "dict") else plan,
         }
 
         if execution_results:
-            last_step = max(execution_results.keys(), key=lambda x: int(x.split('_')[1]) if '_' in x else 0)
+            last_step = max(
+                execution_results.keys(), key=lambda x: int(x.split("_")[1]) if "_" in x else 0
+            )
             last_result = execution_results[last_step]
             if last_result.get("success") and "result" in last_result:
                 output_data["result"] = last_result["result"]
@@ -188,9 +186,7 @@ class Agent:
         return output_data
 
     def _calculate_confidence(
-        self,
-        execution_results: Dict[str, Any],
-        validation_result: Dict[str, Any]
+        self, execution_results: Dict[str, Any], validation_result: Dict[str, Any]
     ) -> float:
 
         confidence = 1.0
@@ -204,10 +200,7 @@ class Agent:
         if not validation_result.get("data_quality_valid"):
             confidence -= 0.1
 
-        failed_steps = sum(
-            1 for r in execution_results.values()
-            if not r.get("success", True)
-        )
+        failed_steps = sum(1 for r in execution_results.values() if not r.get("success", True))
         if failed_steps > 0:
             confidence -= 0.1 * failed_steps
 
@@ -217,7 +210,7 @@ class Agent:
         self,
         validation_result: Dict[str, Any],
         confidence: float,
-        guardrails_result: Optional[Dict[str, Any]] = None
+        guardrails_result: Optional[Dict[str, Any]] = None,
     ) -> CaseStatus:
 
         if guardrails_result:

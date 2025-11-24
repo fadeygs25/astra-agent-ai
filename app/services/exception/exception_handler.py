@@ -7,6 +7,7 @@ from app.schemas import Exception, ExceptionType
 
 logger = logging.getLogger(__name__)
 
+
 class ExceptionHandler:
 
     def __init__(self, detector: Optional[ExceptionDetector] = None):
@@ -17,7 +18,7 @@ class ExceptionHandler:
         self,
         case_data: Dict[str, Any],
         output_data: Optional[Dict[str, Any]] = None,
-        validation_result: Optional[Dict[str, Any]] = None
+        validation_result: Optional[Dict[str, Any]] = None,
     ) -> List[Exception]:
 
         exceptions = self.detector.detect(case_data, output_data, validation_result)
@@ -33,10 +34,7 @@ class ExceptionHandler:
         return self.exceptions.get(exception_id)
 
     def get_exceptions(
-        self,
-        case_id: Optional[str] = None,
-        status: Optional[str] = None,
-        limit: int = 50
+        self, case_id: Optional[str] = None, status: Optional[str] = None, limit: int = 50
     ) -> List[Exception]:
 
         results = list(self.exceptions.values())
@@ -63,10 +61,7 @@ class ExceptionHandler:
         return exc
 
     def resolve_exception(
-        self,
-        exception_id: str,
-        resolution: str,
-        notes: Optional[str] = None
+        self, exception_id: str, resolution: str, notes: Optional[str] = None
     ) -> Optional[Exception]:
 
         exc = self.exceptions.get(exception_id)
@@ -78,4 +73,3 @@ class ExceptionHandler:
             exc.updated_at = datetime.now()
             logger.info(f"Exception {exception_id} resolved: {resolution}")
         return exc
-

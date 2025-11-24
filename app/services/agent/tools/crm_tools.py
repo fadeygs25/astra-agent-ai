@@ -3,6 +3,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def create_crm_record_tool(integration_manager):
 
     def create_crm_record(input_data: dict) -> dict:
@@ -18,10 +19,11 @@ def create_crm_record_tool(integration_manager):
         return {
             "success": result.get("success", False),
             "record_id": result.get("record_id"),
-            "result": result
+            "result": result,
         }
 
     return create_crm_record
+
 
 def update_crm_record_tool(integration_manager):
 
@@ -35,12 +37,10 @@ def update_crm_record_tool(integration_manager):
 
         result = integration_manager.update_crm_record(record_id, object_type, data)
 
-        return {
-            "success": result.get("success", False),
-            "result": result
-        }
+        return {"success": result.get("success", False), "result": result}
 
     return update_crm_record
+
 
 def search_crm_records_tool(integration_manager):
 
@@ -53,10 +53,6 @@ def search_crm_records_tool(integration_manager):
 
         records = integration_manager.search_crm_records(object_type, filters)
 
-        return {
-            "success": True,
-            "count": len(records),
-            "records": records
-        }
+        return {"success": True, "count": len(records), "records": records}
 
     return search_crm_records

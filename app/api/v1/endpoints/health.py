@@ -1,6 +1,7 @@
 """
 Health check endpoints
 """
+
 from fastapi import APIRouter
 
 router = APIRouter()
@@ -10,5 +11,3 @@ router = APIRouter()
 async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "service": "astra-agent-ai"}
-
-

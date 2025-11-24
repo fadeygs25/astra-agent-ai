@@ -34,3 +34,63 @@
    python3 -m app.main
    ```
 
+## Code Formatting & Quality
+
+This project uses automated code formatting and linting tools to maintain code quality.
+
+### Tools Used
+
+- **Black**: Code formatter
+- **isort**: Import statement sorter
+- **flake8**: Linter for style guide enforcement
+- **mypy**: Static type checker
+
+### Quick Commands (using Makefile)
+
+```bash
+# Format all code
+make format
+
+# Check formatting without making changes
+make format-check
+
+# Lint code
+make lint
+
+# Type checking
+make type-check
+
+# Run all checks
+make check
+
+# Clean Python cache files
+make clean
+```
+
+### Manual Commands
+
+```bash
+# Format code
+black app tests
+isort app tests
+
+# Check formatting
+black --check app tests
+isort --check-only app tests
+
+# Lint
+flake8 app tests
+
+# Type check
+mypy app
+```
+
+### Pre-commit Hooks (Optional)
+
+Install pre-commit hooks to automatically format and check code before each commit:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+

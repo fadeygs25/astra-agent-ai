@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 
 logger = logging.getLogger(__name__)
 
+
 class ERPIntegration(ABC):
 
     @abstractmethod
@@ -22,6 +23,7 @@ class ERPIntegration(ABC):
 
         pass
 
+
 class SandboxERPIntegration(ERPIntegration):
 
     def __init__(self):
@@ -35,16 +37,12 @@ class SandboxERPIntegration(ERPIntegration):
         transaction = {
             "id": f"TXN_{len(self.transactions) + 1}",
             "status": "pending",
-            **transaction_data
+            **transaction_data,
         }
         self.transactions.append(transaction)
 
         logger.info(f"Created sandbox transaction: {transaction['id']}")
-        return {
-            "success": True,
-            "transaction_id": transaction["id"],
-            "result": transaction
-        }
+        return {"success": True, "transaction_id": transaction["id"], "result": transaction}
 
     def get_invoice(self, invoice_id: str) -> Optional[Dict[str, Any]]:
 
@@ -57,7 +55,4 @@ class SandboxERPIntegration(ERPIntegration):
 
         self.orders[order_id].update(order_data)
         logger.info(f"Updated sandbox order: {order_id}")
-        return {
-            "success": True,
-            "order_id": order_id
-        }
+        return {"success": True, "order_id": order_id}

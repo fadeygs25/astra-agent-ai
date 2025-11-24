@@ -1,6 +1,7 @@
 """
 Exception ORM model
 """
+
 from sqlalchemy import Column, String, Text, JSON, DateTime
 from sqlalchemy.sql import func
 from datetime import datetime
@@ -10,6 +11,7 @@ from app.db.base import Base
 
 class ExceptionModel(Base):
     """Exception database model"""
+
     __tablename__ = "exceptions"
 
     exception_id = Column(String, primary_key=True, index=True)
@@ -21,9 +23,9 @@ class ExceptionModel(Base):
     status = Column(String, default="open", index=True)
     assigned_to = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, server_default=func.now())
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, server_default=func.now())
+    updated_at = Column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, server_default=func.now()
+    )
     resolved_at = Column(DateTime, nullable=True)
     resolution = Column(Text, nullable=True)
     resolution_notes = Column(Text, nullable=True)
-
-

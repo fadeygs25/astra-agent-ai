@@ -6,12 +6,15 @@ from app.schemas import OutputSchema
 
 logger = logging.getLogger(__name__)
 
+
 class Validator:
 
     def __init__(self):
         self.schema_validator = OutputSchema
 
-    def validate_output(self, output: Dict[str, Any]) -> Tuple[bool, Optional[str], Optional[List[str]]]:
+    def validate_output(
+        self, output: Dict[str, Any]
+    ) -> Tuple[bool, Optional[str], Optional[List[str]]]:
 
         try:
 
@@ -57,10 +60,7 @@ class Validator:
 
         return len(issues) == 0, issues
 
-    def validate_all(
-        self,
-        output: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def validate_all(self, output: Dict[str, Any]) -> Dict[str, Any]:
 
         result = {
             "schema_valid": False,
@@ -68,7 +68,7 @@ class Validator:
             "data_quality_valid": False,
             "overall_valid": False,
             "errors": [],
-            "issues": []
+            "issues": [],
         }
 
         schema_valid, schema_error, schema_errors = self.validate_output(output)
@@ -86,10 +86,6 @@ class Validator:
         if quality_issues:
             result["issues"].extend(quality_issues)
 
-        result["overall_valid"] = (
-            schema_valid and
-            rules_valid and
-            quality_valid
-        )
+        result["overall_valid"] = schema_valid and rules_valid and quality_valid
 
         return result

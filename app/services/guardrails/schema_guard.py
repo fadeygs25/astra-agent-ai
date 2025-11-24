@@ -7,40 +7,43 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
 class SchemaGuard:
 
     def __init__(self):
         self.schema = OutputSchema
 
     def validate(self, output: Dict[str, Any]) -> Tuple[bool, Optional[str], Optional[List[str]]]:
-     
+
         if not settings.SCHEMA_VALIDATION_ENABLED:
             return True, None, None
 
         try:
             if isinstance(output, self.schema):
                 return True, None, None
-            
+
             if all(key in output for key in ["case_id", "status", "confidence", "data"]):
                 self.schema(**output)
                 return True, None, None
-            
+
             if "data" in output and isinstance(output["data"], dict):
                 logger.debug("Output structure validated (nested format)")
                 return True, None, None
-            
+
             validation_data = {
                 "case_id": output.get("case_id", "unknown"),
                 "status": output.get("status", "pending"),
                 "confidence": output.get("confidence", 0.0),
-                "data": output.get("data", output)
+                "data": output.get("data", output),
             }
-            
+
             self.schema(**validation_data)
             return True, None, None
-            
+
         except ValidationError as e:
-            errors = [f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}" for err in e.errors()]
+            errors = [
+                f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}" for err in e.errors()
+            ]
             error_msg = "; ".join(errors)
             logger.warning(f"Schema validation failed: {error_msg}")
             return False, error_msg, errors
@@ -49,7 +52,9 @@ class SchemaGuard:
             logger.error(error_msg)
             return False, error_msg, [error_msg]
 
-    def validate_types(self, output: Dict[str, Any], schema: Dict[str, type]) -> Tuple[bool, List[str]]:
+    def validate_types(
+        self, output: Dict[str, Any], schema: Dict[str, type]
+    ) -> Tuple[bool, List[str]]:
 
         errors = []
 

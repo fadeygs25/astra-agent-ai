@@ -5,6 +5,7 @@ import re
 try:
     from presidio_analyzer import AnalyzerEngine
     from presidio_anonymizer import AnonymizerEngine
+
     PRESIDIO_AVAILABLE = True
 except ImportError:
     PRESIDIO_AVAILABLE = False
@@ -13,6 +14,7 @@ except ImportError:
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
 
 class PIIDetector:
 
@@ -43,7 +45,7 @@ class PIIDetector:
                         "start": result.start,
                         "end": result.end,
                         "score": result.score,
-                        "text": text[result.start:result.end]
+                        "text": text[result.start : result.end],
                     }
                     for result in results
                 ]
@@ -70,10 +72,7 @@ class PIIDetector:
             if self.anonymizer:
 
                 analyzer_results = self._convert_to_presidio_results(pii_entities, text)
-                anonymized = self.anonymizer.anonymize(
-                    text=text,
-                    analyzer_results=analyzer_results
-                )
+                anonymized = self.anonymizer.anonymize(text=text, analyzer_results=analyzer_results)
                 return anonymized.text
             else:
 
@@ -87,35 +86,41 @@ class PIIDetector:
 
         entities = []
 
-        email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+        email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
         for match in re.finditer(email_pattern, text):
-            entities.append({
-                "entity_type": "EMAIL_ADDRESS",
-                "start": match.start(),
-                "end": match.end(),
-                "score": 0.9,
-                "text": match.group()
-            })
+            entities.append(
+                {
+                    "entity_type": "EMAIL_ADDRESS",
+                    "start": match.start(),
+                    "end": match.end(),
+                    "score": 0.9,
+                    "text": match.group(),
+                }
+            )
 
-        phone_pattern = r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b'
+        phone_pattern = r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b"
         for match in re.finditer(phone_pattern, text):
-            entities.append({
-                "entity_type": "PHONE_NUMBER",
-                "start": match.start(),
-                "end": match.end(),
-                "score": 0.8,
-                "text": match.group()
-            })
+            entities.append(
+                {
+                    "entity_type": "PHONE_NUMBER",
+                    "start": match.start(),
+                    "end": match.end(),
+                    "score": 0.8,
+                    "text": match.group(),
+                }
+            )
 
-        ssn_pattern = r'\b\d{3}-\d{2}-\d{4}\b'
+        ssn_pattern = r"\b\d{3}-\d{2}-\d{4}\b"
         for match in re.finditer(ssn_pattern, text):
-            entities.append({
-                "entity_type": "SSN",
-                "start": match.start(),
-                "end": match.end(),
-                "score": 0.95,
-                "text": match.group()
-            })
+            entities.append(
+                {
+                    "entity_type": "SSN",
+                    "start": match.start(),
+                    "end": match.end(),
+                    "score": 0.95,
+                    "text": match.group(),
+                }
+            )
 
         return entities
 
@@ -147,14 +152,14 @@ class PIIDetector:
     def _convert_to_presidio_results(self, entities: List[Dict[str, Any]], text: str):
         """Convert our entity format to Presidio's RecognizerResult format"""
         from presidio_analyzer import RecognizerResult
-        
+
         results = []
         for entity in entities:
             result = RecognizerResult(
                 entity_type=entity["entity_type"],
                 start=entity["start"],
                 end=entity["end"],
-                score=entity.get("score", 0.9)
+                score=entity.get("score", 0.9),
             )
             results.append(result)
         return results

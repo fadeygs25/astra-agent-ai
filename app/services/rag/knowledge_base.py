@@ -6,6 +6,7 @@ import json
 try:
     import chromadb
     from chromadb.config import Settings
+
     CHROMA_AVAILABLE = True
 except ImportError:
     CHROMA_AVAILABLE = False
@@ -14,6 +15,7 @@ except ImportError:
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
 
 class KnowledgeBase:
 
@@ -32,12 +34,10 @@ class KnowledgeBase:
 
         try:
             self.client = chromadb.PersistentClient(
-                path=self.persist_dir,
-                settings=Settings(anonymized_telemetry=False)
+                path=self.persist_dir, settings=Settings(anonymized_telemetry=False)
             )
             self.collection = self.client.get_or_create_collection(
-                name="knowledge_base",
-                metadata={"description": "Knowledge base for RAG"}
+                name="knowledge_base", metadata={"description": "Knowledge base for RAG"}
             )
             logger.info(f"ChromaDB initialized at {self.persist_dir}")
         except Exception as e:
@@ -45,9 +45,7 @@ class KnowledgeBase:
             self.client = None
 
     def add_documents(
-        self,
-        documents: List[Dict[str, Any]],
-        embeddings: Optional[List[List[float]]] = None
+        self, documents: List[Dict[str, Any]], embeddings: Optional[List[List[float]]] = None
     ):
 
         if not documents:
@@ -62,24 +60,17 @@ class KnowledgeBase:
                     {
                         "source": doc.get("source", "unknown"),
                         "page": doc.get("page", 0),
-                        **doc.get("metadata", {})
+                        **doc.get("metadata", {}),
                     }
                     for doc in documents
                 ]
 
                 if embeddings:
                     self.collection.add(
-                        ids=ids,
-                        embeddings=embeddings,
-                        documents=texts,
-                        metadatas=metadatas
+                        ids=ids, embeddings=embeddings, documents=texts, metadatas=metadatas
                     )
                 else:
-                    self.collection.add(
-                        ids=ids,
-                        documents=texts,
-                        metadatas=metadatas
-                    )
+                    self.collection.add(ids=ids, documents=texts, metadatas=metadatas)
 
                 logger.info(f"Added {len(documents)} documents to knowledge base")
             else:
@@ -101,7 +92,7 @@ class KnowledgeBase:
         self,
         query_embedding: List[float],
         top_k: int = 5,
-        filter_metadata: Optional[Dict[str, Any]] = None
+        filter_metadata: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
 
         try:
@@ -109,20 +100,24 @@ class KnowledgeBase:
 
                 where = filter_metadata if filter_metadata else None
                 results = self.collection.query(
-                    query_embeddings=[query_embedding],
-                    n_results=top_k,
-                    where=where
+                    query_embeddings=[query_embedding], n_results=top_k, where=where
                 )
 
                 documents = []
                 if results["documents"] and len(results["documents"]) > 0:
                     for i in range(len(results["documents"][0])):
-                        documents.append({
-                            "id": results["ids"][0][i] if results["ids"] else None,
-                            "text": results["documents"][0][i],
-                            "metadata": results["metadatas"][0][i] if results["metadatas"] else {},
-                            "score": results["distances"][0][i] if results["distances"] else 0.0
-                        })
+                        documents.append(
+                            {
+                                "id": results["ids"][0][i] if results["ids"] else None,
+                                "text": results["documents"][0][i],
+                                "metadata": (
+                                    results["metadatas"][0][i] if results["metadatas"] else {}
+                                ),
+                                "score": (
+                                    results["distances"][0][i] if results["distances"] else 0.0
+                                ),
+                            }
+                        )
 
                 return documents
             else:

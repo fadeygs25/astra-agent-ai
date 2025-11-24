@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 
 logger = logging.getLogger(__name__)
 
+
 class Tool(ABC):
 
     def __init__(self, name: str, description: str):
@@ -20,16 +21,15 @@ class Tool(ABC):
         return {
             "name": self.name,
             "description": self.description,
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
+            "parameters": {"type": "object", "properties": {}, "required": []},
         }
+
 
 class FunctionTool(Tool):
 
-    def __init__(self, name: str, description: str, func: Callable, schema: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self, name: str, description: str, func: Callable, schema: Optional[Dict[str, Any]] = None
+    ):
         super().__init__(name, description)
         self.func = func
         self.schema_override = schema
@@ -38,16 +38,10 @@ class FunctionTool(Tool):
 
         try:
             result = self.func(**inputs)
-            return {
-                "success": True,
-                "result": result
-            }
+            return {"success": True, "result": result}
         except Exception as e:
             logger.error(f"Error executing tool {self.name}: {e}")
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
     def get_schema(self) -> Dict[str, Any]:
 
@@ -55,9 +49,10 @@ class FunctionTool(Tool):
             return {
                 "name": self.name,
                 "description": self.description,
-                "parameters": self.schema_override
+                "parameters": self.schema_override,
             }
         return super().get_schema()
+
 
 class ToolCalling:
 
@@ -70,11 +65,7 @@ class ToolCalling:
         logger.info(f"Registered tool: {tool.name}")
 
     def register_function(
-        self,
-        name: str,
-        description: str,
-        func: Callable,
-        schema: Optional[Dict[str, Any]] = None
+        self, name: str, description: str, func: Callable, schema: Optional[Dict[str, Any]] = None
     ):
 
         tool = FunctionTool(name, description, func, schema)
@@ -83,10 +74,7 @@ class ToolCalling:
     def execute_tool(self, tool_name: str, inputs: Dict[str, Any]) -> Dict[str, Any]:
 
         if tool_name not in self.tools:
-            return {
-                "success": False,
-                "error": f"Tool {tool_name} not found"
-            }
+            return {"success": False, "error": f"Tool {tool_name} not found"}
 
         tool = self.tools[tool_name]
         logger.info(f"Executing tool: {tool_name}")

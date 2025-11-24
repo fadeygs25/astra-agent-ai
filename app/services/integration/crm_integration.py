@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 
 logger = logging.getLogger(__name__)
 
+
 class CRMIntegration(ABC):
 
     @abstractmethod
@@ -27,21 +28,17 @@ class CRMIntegration(ABC):
 
         pass
 
+
 class SalesforceIntegration(CRMIntegration):
 
-    def __init__(
-        self,
-        instance_url: str,
-        access_token: str,
-        api_version: str = "v57.0"
-    ):
-        self.instance_url = instance_url.rstrip('/')
+    def __init__(self, instance_url: str, access_token: str, api_version: str = "v57.0"):
+        self.instance_url = instance_url.rstrip("/")
         self.access_token = access_token
         self.api_version = api_version
         self.base_url = f"{self.instance_url}/services/data/{self.api_version}"
         self.headers = {
             "Authorization": f"Bearer {self.access_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
 
     def create_record(self, record_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -56,17 +53,10 @@ class SalesforceIntegration(CRMIntegration):
 
             result = response.json()
             logger.info(f"Created {object_type} record: {result.get('id')}")
-            return {
-                "success": True,
-                "record_id": result.get("id"),
-                "result": result
-            }
+            return {"success": True, "record_id": result.get("id"), "result": result}
         except Exception as e:
             logger.error(f"Error creating Salesforce record: {e}")
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
     def update_record(self, record_id: str, record_data: Dict[str, Any]) -> Dict[str, Any]:
 
@@ -79,16 +69,10 @@ class SalesforceIntegration(CRMIntegration):
             response.raise_for_status()
 
             logger.info(f"Updated {object_type} record: {record_id}")
-            return {
-                "success": True,
-                "record_id": record_id
-            }
+            return {"success": True, "record_id": record_id}
         except Exception as e:
             logger.error(f"Error updating Salesforce record: {e}")
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
     def get_record(self, record_id: str) -> Optional[Dict[str, Any]]:
 
@@ -110,6 +94,7 @@ class SalesforceIntegration(CRMIntegration):
             logger.error(f"Error searching Salesforce records: {e}")
             return []
 
+
 class HubSpotIntegration(CRMIntegration):
 
     def __init__(self, api_key: str):
@@ -117,7 +102,7 @@ class HubSpotIntegration(CRMIntegration):
         self.base_url = "https://api.hubapi.com"
         self.headers = {
             "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
 
     def create_record(self, record_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -132,17 +117,10 @@ class HubSpotIntegration(CRMIntegration):
 
             result = response.json()
             logger.info(f"Created HubSpot {object_type} record: {result.get('id')}")
-            return {
-                "success": True,
-                "record_id": result.get("id"),
-                "result": result
-            }
+            return {"success": True, "record_id": result.get("id"), "result": result}
         except Exception as e:
             logger.error(f"Error creating HubSpot record: {e}")
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
     def update_record(self, record_id: str, record_data: Dict[str, Any]) -> Dict[str, Any]:
 
@@ -155,16 +133,10 @@ class HubSpotIntegration(CRMIntegration):
             response.raise_for_status()
 
             logger.info(f"Updated HubSpot {object_type} record: {record_id}")
-            return {
-                "success": True,
-                "record_id": record_id
-            }
+            return {"success": True, "record_id": record_id}
         except Exception as e:
             logger.error(f"Error updating HubSpot record: {e}")
-            return {
-                "success": False,
-                "error": str(e)
-            }
+            return {"success": False, "error": str(e)}
 
     def get_record(self, record_id: str) -> Optional[Dict[str, Any]]:
 
@@ -173,6 +145,7 @@ class HubSpotIntegration(CRMIntegration):
     def search_records(self, query: Dict[str, Any]) -> List[Dict[str, Any]]:
 
         return []
+
 
 class SandboxCRMIntegration(CRMIntegration):
 
@@ -188,18 +161,11 @@ class SandboxCRMIntegration(CRMIntegration):
         if object_type not in self.records:
             self.records[object_type] = []
 
-        record = {
-            "id": f"{object_type}_{len(self.records[object_type]) + 1}",
-            **data
-        }
+        record = {"id": f"{object_type}_{len(self.records[object_type]) + 1}", **data}
         self.records[object_type].append(record)
 
         logger.info(f"Created sandbox {object_type} record: {record['id']}")
-        return {
-            "success": True,
-            "record_id": record["id"],
-            "result": record
-        }
+        return {"success": True, "record_id": record["id"], "result": record}
 
     def update_record(self, record_id: str, record_data: Dict[str, Any]) -> Dict[str, Any]:
 
@@ -213,10 +179,7 @@ class SandboxCRMIntegration(CRMIntegration):
             if record["id"] == record_id:
                 record.update(data)
                 logger.info(f"Updated sandbox {object_type} record: {record_id}")
-                return {
-                    "success": True,
-                    "record_id": record_id
-                }
+                return {"success": True, "record_id": record_id}
 
         return {"success": False, "error": "Record not found"}
 

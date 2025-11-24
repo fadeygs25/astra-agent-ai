@@ -4,6 +4,7 @@ import logging
 
 try:
     import pdfplumber
+
     PDFPLUMBER_AVAILABLE = True
 except ImportError:
     PDFPLUMBER_AVAILABLE = False
@@ -11,6 +12,7 @@ except ImportError:
 
 try:
     import PyPDF2
+
     PYPDF2_AVAILABLE = True
 except ImportError:
     PYPDF2_AVAILABLE = False
@@ -20,6 +22,7 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+
 class PDFProcessor:
 
     def __init__(self):
@@ -27,9 +30,7 @@ class PDFProcessor:
             raise ImportError("Neither pdfplumber nor PyPDF2 is available. Please install one.")
 
     def process_pdf(
-        self,
-        pdf_path: str,
-        case_id: Optional[str] = None
+        self, pdf_path: str, case_id: Optional[str] = None
     ) -> Optional[StandardizedInput]:
 
         try:
@@ -56,12 +57,12 @@ class PDFProcessor:
                     "tables": tables,
                     "file_path": str(pdf_path),
                     "file_name": path.name,
-                    "file_size": path.stat().st_size
+                    "file_size": path.stat().st_size,
                 },
                 metadata={
                     "pages": self._get_page_count(pdf_path),
-                    "processed_at": datetime.now().isoformat()
-                }
+                    "processed_at": datetime.now().isoformat(),
+                },
             )
 
         except Exception as e:
@@ -85,7 +86,7 @@ class PDFProcessor:
 
         if PYPDF2_AVAILABLE:
             try:
-                with open(pdf_path, 'rb') as file:
+                with open(pdf_path, "rb") as file:
                     reader = PyPDF2.PdfReader(file)
                     for page in reader.pages:
                         text += page.extract_text() + "\n"
@@ -106,10 +107,7 @@ class PDFProcessor:
                 for page_num, page in enumerate(pdf.pages):
                     page_tables = page.extract_tables()
                     for table in page_tables:
-                        tables.append({
-                            "page": page_num + 1,
-                            "data": table
-                        })
+                        tables.append({"page": page_num + 1, "data": table})
         except Exception as e:
             logger.error(f"Error extracting tables: {e}")
 
@@ -122,7 +120,7 @@ class PDFProcessor:
                 with pdfplumber.open(pdf_path) as pdf:
                     return len(pdf.pages)
             elif PYPDF2_AVAILABLE:
-                with open(pdf_path, 'rb') as file:
+                with open(pdf_path, "rb") as file:
                     reader = PyPDF2.PdfReader(file)
                     return len(reader.pages)
         except Exception as e:

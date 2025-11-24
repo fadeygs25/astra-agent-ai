@@ -6,6 +6,7 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
 class ExceptionDetector:
 
     def __init__(self, confidence_threshold: float = 0.8):
@@ -15,7 +16,7 @@ class ExceptionDetector:
         self,
         case_data: Dict[str, Any],
         output_data: Optional[Dict[str, Any]] = None,
-        validation_result: Optional[Dict[str, Any]] = None
+        validation_result: Optional[Dict[str, Any]] = None,
     ) -> List[Exception]:
 
         exceptions = []
@@ -29,7 +30,7 @@ class ExceptionDetector:
                     exception_type=ExceptionType.LOW_CONFIDENCE,
                     severity=ExceptionSeverity.MEDIUM,
                     message=f"Confidence {confidence} below threshold {self.confidence_threshold}",
-                    details={"confidence": confidence, "threshold": self.confidence_threshold}
+                    details={"confidence": confidence, "threshold": self.confidence_threshold},
                 )
             )
 
@@ -43,8 +44,8 @@ class ExceptionDetector:
                     message="Schema validation failed",
                     details={
                         "errors": validation_result.get("errors", []),
-                        "issues": validation_result.get("issues", [])
-                    }
+                        "issues": validation_result.get("issues", []),
+                    },
                 )
             )
 
@@ -56,7 +57,7 @@ class ExceptionDetector:
                     exception_type=ExceptionType.PROCESSING_ERROR,
                     severity=ExceptionSeverity.HIGH,
                     message="Processing error occurred",
-                    details={"error": output_data["data"]["error"]}
+                    details={"error": output_data["data"]["error"]},
                 )
             )
 

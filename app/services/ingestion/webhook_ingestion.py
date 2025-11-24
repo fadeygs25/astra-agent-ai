@@ -8,6 +8,7 @@ from app.schemas import StandardizedInput, InputSource
 
 logger = logging.getLogger(__name__)
 
+
 class WebhookIngestion:
 
     def __init__(self, secret: Optional[str] = None):
@@ -20,11 +21,7 @@ class WebhookIngestion:
             return True
 
         try:
-            expected_signature = hmac.new(
-                self.secret.encode(),
-                payload,
-                hashlib.sha256
-            ).hexdigest()
+            expected_signature = hmac.new(self.secret.encode(), payload, hashlib.sha256).hexdigest()
 
             return hmac.compare_digest(expected_signature, signature)
         except Exception as e:
@@ -32,16 +29,15 @@ class WebhookIngestion:
             return False
 
     def process_webhook(
-        self,
-        payload: Dict[str, Any],
-        headers: Dict[str, str],
-        verify: bool = True
+        self, payload: Dict[str, Any], headers: Dict[str, str], verify: bool = True
     ) -> Optional[StandardizedInput]:
 
         try:
 
             if verify and self.secret:
-                signature = headers.get("X-Signature") or headers.get("X-Hub-Signature-256", "").replace("sha256=", "")
+                signature = headers.get("X-Signature") or headers.get(
+                    "X-Hub-Signature-256", ""
+                ).replace("sha256=", "")
                 if not self.verify_signature(str(payload).encode(), signature):
                     logger.warning("Invalid webhook signature")
                     return None
@@ -56,8 +52,8 @@ class WebhookIngestion:
                 metadata={
                     "headers": headers,
                     "event_type": payload.get("event_type", "unknown"),
-                    "source": payload.get("source", "unknown")
-                }
+                    "source": payload.get("source", "unknown"),
+                },
             )
 
         except Exception as e:
