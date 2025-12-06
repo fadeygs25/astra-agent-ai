@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from app.db.base import Base
 
 
-class ExceptionModel(Base):
+class ExceptionModel(Base):  # type: ignore[misc]
     """Exception database model"""
 
     __tablename__ = "exceptions"

@@ -64,20 +64,6 @@ async def list_exceptions(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/{exception_id}", response_model=Dict[str, Any])
-async def get_exception(exception_id: str, db: Session = Depends(get_db)):
-    """Get exception details by ID"""
-    try:
-        exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
-        if not exception:
-            raise HTTPException(status_code=404, detail="Exception not found")
-        return _exception_to_dict(exception)
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
 @router.get("/stats", response_model=Dict[str, Any])
 @router.get("/stats/summary", response_model=Dict[str, Any])
 async def get_exception_stats(db: Session = Depends(get_db)):
@@ -113,6 +99,20 @@ async def get_exception_stats(db: Session = Depends(get_db)):
                 stats["resolved_count"] += 1
 
         return stats
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/{exception_id}", response_model=Dict[str, Any])
+async def get_exception(exception_id: str, db: Session = Depends(get_db)):
+    """Get exception details by ID"""
+    try:
+        exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
+        if not exception:
+            raise HTTPException(status_code=404, detail="Exception not found")
+        return _exception_to_dict(exception)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

@@ -1,4 +1,4 @@
-.PHONY: format format-check lint lint-check type-check check install-dev setup-hooks clean
+.PHONY: format format-check lint lint-check type-check check install-dev setup-hooks clean init-db check-db
 
 # Format code with black and isort
 format:
@@ -40,6 +40,12 @@ install-dev:
 setup-hooks:
 	pre-commit install
 	pre-commit install --hook-type commit-msg
+
+# Initialize database (create tables)
+init-db:
+	@echo "Initializing database..."
+	python3 -m app.db.init_db
+	@echo "✓ Database initialized!"
 
 # Clean Python cache files
 clean:

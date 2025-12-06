@@ -3,7 +3,11 @@ CRUD operations package
 """
 
 from app.crud.base import CRUDBase
-from app.crud.case import case as crud_case
-from app.crud.exception import exception as crud_exception
+from app.crud.case import case as case
+from app.crud.exception import exception as exception
 
-__all__ = ["CRUDBase", "crud_exception", "crud_case"]
+# Backwards-compatible aliases
+crud_case = case
+crud_exception = exception
+
+__all__ = ["CRUDBase", "exception", "case", "crud_exception", "crud_case"]

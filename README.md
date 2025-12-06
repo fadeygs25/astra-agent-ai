@@ -24,12 +24,18 @@
    # Edit .env with your API keys
    ```
 
-5. **Run the standalone demo**
+5. **Setup Vector Database (RAG)**
+
+# Initialize database (create tables)
+make init-db
+
+
+6. **Run the standalone demo**
    ```bash
    python3 -m app.main_standalone
    ```
 
-6. **Run the FastAPI server**
+7. **Run the FastAPI server**
    ```bash
    python3 -m app.main
    ```

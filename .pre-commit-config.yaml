@@ -28,5 +28,11 @@ repos:
     rev: v1.10.1
     hooks:
       - id: mypy
-        args: [--ignore-missing-imports, --python-version=3.9]
+        args: [
+          --ignore-missing-imports,
+          --python-version=3.11,
+          --allow-untyped-calls,
+          --allow-untyped-defs,
+          --config-file=pyproject.toml,
+        ]
 

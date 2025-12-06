@@ -41,7 +41,12 @@ class Settings(BaseSettings):
     WEBHOOK_PORT: int = 8000
 
     # Database Configuration
-    DATABASE_URL: str = "sqlite:///./data/astra_agent.db"
+    # Use individual PostgreSQL variables to build DATABASE_URL
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USERNAME: str = "root"
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DATABASE: str = "astra_agent"
 
     # Guardrails Configuration
     PII_DETECTION_ENABLED: bool = True
