@@ -63,29 +63,32 @@ class Validator:
 
     def validate_all(self, output: Dict[str, Any]) -> Dict[str, Any]:
 
-        result = {
+        errors: List[str] = []
+        issues: List[str] = []
+
+        result: Dict[str, Any] = {
             "schema_valid": False,
             "business_rules_valid": False,
             "data_quality_valid": False,
             "overall_valid": False,
-            "errors": [],
-            "issues": [],
+            "errors": errors,
+            "issues": issues,
         }
 
         schema_valid, schema_error, schema_errors = self.validate_output(output)
         result["schema_valid"] = schema_valid
-        if schema_errors:
-            result["errors"].extend(schema_errors)
+        if schema_errors is not None and isinstance(schema_errors, list):
+            errors.extend(schema_errors)
 
         rules_valid, rule_errors = self.validate_business_rules(output)
         result["business_rules_valid"] = rules_valid
-        if rule_errors:
-            result["errors"].extend(rule_errors)
+        if rule_errors and isinstance(rule_errors, list):
+            errors.extend(rule_errors)
 
         quality_valid, quality_issues = self.validate_data_quality(output)
         result["data_quality_valid"] = quality_valid
-        if quality_issues:
-            result["issues"].extend(quality_issues)
+        if quality_issues and isinstance(quality_issues, list):
+            issues.extend(quality_issues)
 
         result["overall_valid"] = schema_valid and rules_valid and quality_valid
 

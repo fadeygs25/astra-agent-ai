@@ -21,12 +21,12 @@ class KnowledgeBase:
         self.persist_dir = persist_dir or settings.CHROMA_PERSIST_DIR
         self.client = None
         self.collection = None
+        self.documents: List[Dict[str, Any]] = []
 
         if CHROMA_AVAILABLE:
             self._init_chroma()
         else:
             logger.warning("ChromaDB not available, using in-memory storage")
-            self.documents = []
 
     def _init_chroma(self):
 

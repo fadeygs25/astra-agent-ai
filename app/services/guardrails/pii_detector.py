@@ -73,7 +73,7 @@ class PIIDetector:
 
                 analyzer_results = self._convert_to_presidio_results(pii_entities, text)
                 anonymized = self.anonymizer.anonymize(text=text, analyzer_results=analyzer_results)
-                return anonymized.text
+                return str(anonymized.text)
             else:
 
                 return self._basic_masking(text, pii_entities)

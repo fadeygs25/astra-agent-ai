@@ -47,7 +47,11 @@ class Retriever:
             if self.embedding_provider == "openai" and OPENAI_AVAILABLE:
                 client = OpenAI(api_key=settings.OPENAI_API_KEY)
                 response = client.embeddings.create(model=settings.EMBEDDING_MODEL, input=text)
-                return response.data[0].embedding
+                embedding = response.data[0].embedding
+                if isinstance(embedding, (list, tuple)):
+                    return [float(x) for x in embedding]
+                else:
+                    return [float(embedding)] if embedding is not None else []
             elif self.embedding_model:
                 return self.embedding_model.encode(text).tolist()
             else:

@@ -110,6 +110,22 @@ class RAGSystem:
 
         return "\n\n".join(context_parts)
 
+    def _format_citations(self, documents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Format documents into citation format"""
+        citations = []
+        for i, doc in enumerate(documents, 1):
+            metadata = doc.get("metadata", {})
+            citations.append(
+                {
+                    "source": metadata.get("source", "Unknown"),
+                    "text": doc.get("text", "")[:200],
+                    "page": metadata.get("page"),
+                    "score": doc.get("score", 0.0),
+                    "index": i,
+                }
+            )
+        return citations
+
     def _generate_response(
         self, question: str, context: str, additional_context: Optional[Dict[str, Any]] = None
     ) -> str:

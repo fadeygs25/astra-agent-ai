@@ -26,10 +26,19 @@ class CRUDCase(CRUDBase[CaseModel, StandardizedInput, OutputSchema]):
         """Create a new case, mapping metadata to case_metadata"""
         from fastapi.encoders import jsonable_encoder
 
+        from app.schemas.enums import CaseStatus
+
         obj_in_data = jsonable_encoder(obj_in)
         # Map metadata from schema to case_metadata in model
         if "metadata" in obj_in_data:
             obj_in_data["case_metadata"] = obj_in_data.pop("metadata")
+
+        # Set default values for required fields
+        if "status" not in obj_in_data or obj_in_data["status"] is None:
+            obj_in_data["status"] = CaseStatus.PENDING.value
+        if "confidence" not in obj_in_data or obj_in_data["confidence"] is None:
+            obj_in_data["confidence"] = 0.0
+
         db_obj = self.model(**obj_in_data)
         db.add(db_obj)
         db.commit()

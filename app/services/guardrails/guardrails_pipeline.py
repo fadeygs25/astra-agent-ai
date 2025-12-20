@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from app.core.config import settings
 
@@ -14,9 +14,9 @@ class GuardrailsPipeline:
 
     def __init__(
         self,
-        pii_detector: PIIDetector = None,
-        rule_engine: RuleEngine = None,
-        schema_guard: SchemaGuard = None,
+        pii_detector: Optional[PIIDetector] = None,
+        rule_engine: Optional[RuleEngine] = None,
+        schema_guard: Optional[SchemaGuard] = None,
     ):
         self.pii_detector = pii_detector or PIIDetector()
         self.rule_engine = rule_engine or RuleEngine()
@@ -47,7 +47,7 @@ class GuardrailsPipeline:
         return results
 
     def process_output(self, output_data: Dict[str, Any]) -> Dict[str, Any]:
-        results = {
+        results: Dict[str, Any] = {
             "rule_evaluation": None,
             "schema_valid": False,
             "schema_errors": [],
@@ -57,7 +57,7 @@ class GuardrailsPipeline:
         }
 
         if settings.RULE_ENGINE_ENABLED:
-            rule_result = self.rule_engine.evaluate(output_data)
+            rule_result: Dict[str, Any] = self.rule_engine.evaluate(output_data)
             results["rule_evaluation"] = rule_result
 
             action = rule_result.get("action", "pending")
@@ -82,10 +82,12 @@ class GuardrailsPipeline:
             else:
                 logger.debug("Schema validation passed")
 
+        rule_eval = results.get("rule_evaluation")
         if (
             results["schema_valid"]
-            and results["rule_evaluation"]
-            and results["rule_evaluation"]["action"] == "approve"
+            and rule_eval
+            and isinstance(rule_eval, dict)
+            and rule_eval.get("action") == "approve"
         ):
             results["approved"] = True
             results["requires_approval"] = False

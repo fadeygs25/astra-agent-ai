@@ -16,7 +16,8 @@ class Rule(ABC):
     def evaluate(self, data: Dict[str, Any]) -> bool:
 
         try:
-            return self.condition(data)
+            result = self.condition(data)
+            return bool(result)
         except Exception as e:
             logger.error(f"Error evaluating rule {self.name}: {e}")
             return False

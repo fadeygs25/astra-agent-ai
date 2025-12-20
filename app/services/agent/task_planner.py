@@ -107,7 +107,10 @@ Return the plan as JSON with this structure:
     "estimated_time": 0.0
 }}
 """
+        return prompt
 
+    def _call_llm(self, prompt: str) -> str:
+        """Call LLM to generate response"""
         if not self.llm_client:
             raise ValueError("LLM client not initialized")
 
@@ -124,7 +127,7 @@ Return the plan as JSON with this structure:
                 temperature=0.3,
                 response_format={"type": "json_object"},
             )
-            return response.choices[0].message.content
+            return response.choices[0].message.content or "{}"
 
         elif settings.LLM_PROVIDER == "anthropic":
             response = self.llm_client.messages.create(
@@ -133,7 +136,8 @@ Return the plan as JSON with this structure:
                 system="You are a task planning assistant. Return only valid JSON.",
                 messages=[{"role": "user", "content": prompt}],
             )
-            return response.content[0].text
+            text = response.content[0].text
+            return str(text) if text is not None else "{}"
 
         else:
             raise ValueError(f"Unsupported LLM provider: {settings.LLM_PROVIDER}")
@@ -141,9 +145,11 @@ Return the plan as JSON with this structure:
     def _call_llm_with_functions(self, prompt: str) -> Dict[str, Any]:
 
         if not self.llm_client or settings.LLM_PROVIDER != "openai":
-
             plan_json = self._call_llm(prompt)
-            return json.loads(plan_json) if isinstance(plan_json, str) else plan_json
+            if isinstance(plan_json, str):
+                parsed = json.loads(plan_json)
+                return parsed if isinstance(parsed, dict) else {}
+            return plan_json if isinstance(plan_json, dict) else {}
 
         functions = [
             {
@@ -188,16 +194,25 @@ Return the plan as JSON with this structure:
 
             message = response.choices[0].message
             if message.function_call and message.function_call.name == "create_task_plan":
-                return json.loads(message.function_call.arguments)
+                args = message.function_call.arguments
+                if isinstance(args, str):
+                    parsed = json.loads(args)
+                    return parsed if isinstance(parsed, dict) else {}
+                return args if isinstance(args, dict) else {}
             else:
-
-                return json.loads(message.content) if message.content else {}
+                content = message.content
+                if content:
+                    parsed = json.loads(content) if isinstance(content, str) else content
+                    return parsed if isinstance(parsed, dict) else {}
+                return {}
 
         except Exception as e:
             logger.error(f"Error in function calling: {e}")
-
             plan_json = self._call_llm(prompt)
-            return json.loads(plan_json) if isinstance(plan_json, str) else {}
+            if isinstance(plan_json, str):
+                parsed = json.loads(plan_json)
+                return parsed if isinstance(parsed, dict) else {}
+            return plan_json if isinstance(plan_json, dict) else {}
 
     def _default_plan(self, input_data: Dict[str, Any]) -> TaskPlan:
 
