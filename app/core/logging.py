@@ -6,7 +6,6 @@ from app.core.config import settings
 
 
 def setup_logging():
-    """Configure application logging"""
     log_file = Path(settings.LOG_FILE)
     log_file.parent.mkdir(parents=True, exist_ok=True)
 
