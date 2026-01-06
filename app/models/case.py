@@ -1,7 +1,3 @@
-"""
-Case ORM model
-"""
-
 from datetime import datetime
 
 from sqlalchemy import JSON, Column, DateTime, Float, String
@@ -10,8 +6,7 @@ from sqlalchemy.sql import func
 from app.db.base import Base
 
 
-class CaseModel(Base):  # type: ignore[misc]
-    """Case database model"""
+class CaseModel(Base):
 
     __tablename__ = "cases"
 

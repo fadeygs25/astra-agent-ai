@@ -1,12 +1,7 @@
-"""
-Enum definitions for schemas
-"""
-
 from enum import Enum
 
 
 class CaseStatus(str, Enum):
-    """Case processing status"""
 
     PENDING = "pending"
     PROCESSING = "processing"
@@ -16,7 +11,6 @@ class CaseStatus(str, Enum):
 
 
 class ExceptionType(str, Enum):
-    """Exception type classification"""
 
     LOW_CONFIDENCE = "low_confidence"
     VALIDATION_FAILURE = "validation_failure"
@@ -26,7 +20,6 @@ class ExceptionType(str, Enum):
 
 
 class ExceptionSeverity(str, Enum):
-    """Exception severity level"""
 
     LOW = "low"
     MEDIUM = "medium"
@@ -35,7 +28,6 @@ class ExceptionSeverity(str, Enum):
 
 
 class InputSource(str, Enum):
-    """Input source type"""
 
     EMAIL = "email"
     WEBHOOK = "webhook"

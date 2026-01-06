@@ -81,14 +81,12 @@ class Agent:
             return self._create_error_output(input_data, str(e), time.time() - start_time)
 
     def _process_input_guardrails(self, input_data: StandardizedInput) -> Dict[str, Any]:
-        """Process input through guardrails"""
         result = self.guardrails.process_input(input_data.dict())
         if result.get("pii_detected"):
             logger.info(f"PII detected in input: {len(result.get('pii_entities', []))} entities")
         return result
 
     def _get_rag_context(self, input_data: StandardizedInput, use_rag: bool) -> Optional[str]:
-        """Get RAG context if enabled"""
         if not use_rag or not self.rag_system:
             return None
 
@@ -110,7 +108,6 @@ class Agent:
         output_data: Dict[str, Any],
         confidence: float,
     ) -> Tuple[CaseStatus, Dict[str, Any]]:
-        """Process output through guardrails and determine status"""
         preliminary_status = CaseStatus.PROCESSING if confidence > 0.5 else CaseStatus.EXCEPTION
 
         guardrails_output_data = {
@@ -141,7 +138,6 @@ class Agent:
         confidence: float,
         status: CaseStatus,
     ) -> Tuple[float, CaseStatus]:
-        """Validate output and adjust confidence/status"""
         output_for_validation = {
             "case_id": input_data.case_id,
             "status": status.value if hasattr(status, "value") else str(status),
@@ -152,7 +148,7 @@ class Agent:
         validation_result = self.validator.validate_all(output_for_validation)
 
         if not validation_result.get("overall_valid"):
-            confidence = max(0.1, confidence - 0.2)  # Never go below 0.1
+            confidence = max(0.1, confidence - 0.2)
             if status == CaseStatus.COMPLETED and confidence < 0.8:
                 status = CaseStatus.EXCEPTION
 
@@ -166,7 +162,6 @@ class Agent:
         confidence: float,
         processing_time: float,
     ) -> OutputSchema:
-        """Create final output schema"""
         output = OutputSchema(
             case_id=input_data.case_id,
             status=status,
@@ -182,7 +177,6 @@ class Agent:
     def _create_error_output(
         self, input_data: StandardizedInput, error: str, processing_time: float
     ) -> OutputSchema:
-        """Create error output schema"""
         return OutputSchema(
             case_id=input_data.case_id,
             status=CaseStatus.EXCEPTION,
@@ -209,7 +203,6 @@ class Agent:
 
         results = {}
 
-        # Handle empty plan
         if not plan or not hasattr(plan, "sub_tasks") or not plan.sub_tasks:
             logger.warning("Plan has no sub_tasks, returning empty execution results")
             return {"step_0": {"success": False, "error": "No tasks in plan"}}
@@ -227,7 +220,6 @@ class Agent:
             tool_result = self.tool_calling.execute_tool(tool_name, inputs)
             results[f"step_{step}"] = tool_result
 
-        # Ensure at least one result
         if not results:
             results["step_0"] = {"success": False, "error": "No tasks executed"}
 
@@ -254,31 +246,26 @@ class Agent:
         return output_data
 
     def _calculate_confidence_preliminary(self, execution_results: Dict[str, Any]) -> float:
-        """Calculate preliminary confidence based on execution results"""
-        # If no execution results, return low but not zero confidence
         if not execution_results:
-            return 0.3  # Low confidence but not zero
+            return 0.3
 
         total_steps = len(execution_results)
         if total_steps == 0:
             return 0.3
 
-        # Count successful steps
         successful_steps = sum(1 for r in execution_results.values() if r.get("success", False))
         failed_steps = total_steps - successful_steps
 
-        # Calculate base confidence from success rate
         if total_steps > 0:
             success_rate = successful_steps / total_steps
             confidence = success_rate
 
             # Additional penalty for failed steps
             if failed_steps > 0:
-                confidence -= 0.1 * min(failed_steps, 3)  # Cap penalty at 0.3
+                confidence -= 0.1 * min(failed_steps, 3)
         else:
             confidence = 0.3
 
-        # Ensure minimum confidence of 0.1 (never completely zero)
         return max(0.1, min(1.0, confidence))
 
     def _determine_status_from_guardrails(
@@ -286,7 +273,6 @@ class Agent:
         confidence: float,
         guardrails_result: Optional[Dict[str, Any]] = None,
     ) -> CaseStatus:
-        """Determine status based on guardrails and confidence"""
         if guardrails_result:
             if guardrails_result.get("requires_escalation"):
                 return CaseStatus.EXCEPTION

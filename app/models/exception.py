@@ -1,7 +1,3 @@
-"""
-Exception ORM model
-"""
-
 from datetime import datetime
 
 from sqlalchemy import JSON, Column, DateTime, String, Text
@@ -10,8 +6,7 @@ from sqlalchemy.sql import func
 from app.db.base import Base
 
 
-class ExceptionModel(Base):  # type: ignore[misc]
-    """Exception database model"""
+class ExceptionModel(Base):
 
     __tablename__ = "exceptions"
 

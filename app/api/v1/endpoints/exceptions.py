@@ -1,7 +1,3 @@
-"""
-Exception endpoints
-"""
-
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -26,9 +22,7 @@ async def list_exceptions(
     offset: int = Query(0, ge=0, description="Offset for pagination"),
     db: Session = Depends(get_db),
 ):
-    """List exceptions with optional filters"""
     try:
-        # Get exceptions from database
         if case_id:
             exceptions = crud.exception.get_by_case_id(db, case_id=case_id)
         elif status:
@@ -36,10 +30,8 @@ async def list_exceptions(
         else:
             exceptions = crud.exception.get_multi(db, skip=offset, limit=limit)
 
-        # Apply additional filters
         results = []
         for exc in exceptions:
-            # Handle enum comparison
             exc_type = (
                 exc.exception_type.value
                 if hasattr(exc.exception_type, "value")
@@ -55,7 +47,6 @@ async def list_exceptions(
                 continue
             results.append(_exception_to_dict(exc))
 
-        # Apply pagination if not already applied
         if not case_id and not status:
             results = results[offset : offset + limit]
 
@@ -67,7 +58,6 @@ async def list_exceptions(
 @router.get("/stats", response_model=Dict[str, Any])
 @router.get("/stats/summary", response_model=Dict[str, Any])
 async def get_exception_stats(db: Session = Depends(get_db)):
-    """Get exception statistics"""
     try:
         all_exceptions = crud.exception.get_multi(db, skip=0, limit=10000)
 
@@ -105,7 +95,6 @@ async def get_exception_stats(db: Session = Depends(get_db)):
 
 @router.get("/{exception_id}", response_model=Dict[str, Any])
 async def get_exception(exception_id: str, db: Session = Depends(get_db)):
-    """Get exception details by ID"""
     try:
         exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
         if not exception:
@@ -123,7 +112,6 @@ async def assign_exception(
     assignee: str = Body(..., embed=True, description="Assignee email or username"),
     db: Session = Depends(get_db),
 ):
-    """Assign exception to a reviewer"""
     try:
         exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
         if not exception:
@@ -151,7 +139,6 @@ class ResolveRequest(BaseModel):
 async def resolve_exception(
     exception_id: str, request: ResolveRequest = Body(...), db: Session = Depends(get_db)
 ):
-    """Resolve an exception"""
     try:
         exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
         if not exception:
@@ -180,7 +167,6 @@ class StatusUpdateRequest(BaseModel):
 async def update_exception_status(
     exception_id: str, request: StatusUpdateRequest = Body(...), db: Session = Depends(get_db)
 ):
-    """Update exception status"""
     try:
         exception = crud.exception.get_by_exception_id(db, exception_id=exception_id)
         if not exception:
@@ -203,7 +189,6 @@ async def update_exception_status(
 
 
 def _exception_to_dict(exception) -> Dict[str, Any]:
-    """Convert Exception model to dictionary"""
     # Handle enum values
     exc_type = (
         exception.exception_type.value

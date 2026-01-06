@@ -1,7 +1,3 @@
-"""
-Case endpoints
-"""
-
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -16,13 +12,9 @@ router = APIRouter()
 
 @router.post("", response_model=OutputSchema)
 async def create_case(case_input: StandardizedInput, db: Session = Depends(get_db)):
-    """Create and process a new case"""
     try:
-        # TODO: Integrate with agent service to process the case
-        # For now, just create a basic case record
         case = crud.case.create(db, obj_in=case_input)
 
-        # Return a basic output schema
         return OutputSchema(
             case_id=case.case_id, status="pending", confidence=0.0, data={}, processing_time=None
         )
@@ -32,7 +24,6 @@ async def create_case(case_input: StandardizedInput, db: Session = Depends(get_d
 
 @router.get("/{case_id}", response_model=Dict[str, Any])
 async def get_case(case_id: str, db: Session = Depends(get_db)):
-    """Get case by ID"""
     try:
         case = crud.case.get_by_case_id(db, case_id=case_id)
         if not case:
@@ -62,7 +53,6 @@ async def list_cases(
     offset: int = Query(0, ge=0, description="Offset for pagination"),
     db: Session = Depends(get_db),
 ):
-    """List cases with optional filters"""
     try:
         cases = crud.case.get_multi(db, skip=offset, limit=limit)
 

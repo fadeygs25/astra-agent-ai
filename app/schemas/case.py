@@ -1,7 +1,3 @@
-"""
-Case-related Pydantic schemas
-"""
-
 from datetime import datetime
 from typing import Any, Dict, Optional
 
@@ -11,7 +7,6 @@ from app.schemas.enums import CaseStatus, InputSource
 
 
 class StandardizedInput(BaseModel):
-    """Standardized input schema for case processing"""
 
     case_id: str = Field(..., description="Unique case identifier")
     source: InputSource = Field(..., description="Input source type")
@@ -36,7 +31,6 @@ class StandardizedInput(BaseModel):
 
 
 class OutputSchema(BaseModel):
-    """Output schema for processed cases"""
 
     case_id: str = Field(..., description="Case identifier")
     status: CaseStatus = Field(..., description="Processing status")

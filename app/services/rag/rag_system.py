@@ -111,7 +111,6 @@ class RAGSystem:
         return "\n\n".join(context_parts)
 
     def _format_citations(self, documents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Format documents into citation format"""
         citations = []
         for i, doc in enumerate(documents, 1):
             metadata = doc.get("metadata", {})
