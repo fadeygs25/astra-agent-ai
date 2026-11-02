@@ -20,7 +20,7 @@ class EmailIngestion:
         self.user = user
         self.password = password
         self.folder = folder
-        self.mail = None
+        self.mail: Optional[Any] = None
 
     def connect(self) -> bool:
 
@@ -46,7 +46,7 @@ class EmailIngestion:
     def fetch_unread_emails(self, limit: int = 10) -> List[StandardizedInput]:  # noqa: C901
 
         if not self.mail:
-            if not self.connect():
+            if not self.connect() or not self.mail:
                 return []
 
         try:
@@ -79,6 +79,9 @@ class EmailIngestion:
             return []
 
     def _process_email(self, email_id: bytes) -> Optional[StandardizedInput]:
+
+        if not self.mail:
+            return None
 
         try:
 

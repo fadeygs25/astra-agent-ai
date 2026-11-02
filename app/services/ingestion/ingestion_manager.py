@@ -13,10 +13,10 @@ logger = logging.getLogger(__name__)
 
 class IngestionManager:
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.email_ingestion: Optional[EmailIngestion] = None
         self.webhook_ingestion: Optional[WebhookIngestion] = None
-        self.pdf_processor = PDFProcessor()
+        self.pdf_processor: PDFProcessor = PDFProcessor()
 
         if settings.EMAIL_IMAP_SERVER and settings.EMAIL_USER and settings.EMAIL_PASSWORD:
             self.email_ingestion = EmailIngestion(

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any, Dict, Generic, List, Optional, Type, TypeVar, Union
 
 from fastapi.encoders import jsonable_encoder
@@ -24,6 +25,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
 
     def create(self, db: Session, *, obj_in: CreateSchemaType) -> ModelType:
         obj_in_data = jsonable_encoder(obj_in)
+        for k, v in getattr(obj_in, "__dict__", {}).items():
+            if isinstance(v, datetime) and k in obj_in_data:
+                obj_in_data[k] = v
         db_obj = self.model(**obj_in_data)
         db.add(db_obj)
         db.commit()
@@ -46,8 +50,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db.refresh(db_obj)
         return db_obj
 
-    def remove(self, db: Session, *, id: int) -> ModelType:
+    def remove(self, db: Session, *, id: Any) -> Optional[ModelType]:
         obj = db.query(self.model).get(id)
-        db.delete(obj)
-        db.commit()
+        if obj is not None:
+            db.delete(obj)
+            db.commit()
         return obj

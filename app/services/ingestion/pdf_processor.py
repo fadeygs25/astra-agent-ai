@@ -89,8 +89,8 @@ class PDFProcessor:
             try:
                 with open(pdf_path, "rb") as file:
                     reader = PyPDF2.PdfReader(file)
-                    for page in reader.pages:
-                        text += page.extract_text() + "\n"
+                    for pdf_page in reader.pages:
+                        text += pdf_page.extract_text() + "\n"
                 return text.strip()
             except Exception as e:
                 logger.error(f"PyPDF2 extraction failed: {e}")

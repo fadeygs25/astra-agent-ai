@@ -81,7 +81,7 @@ class Agent:
             return self._create_error_output(input_data, str(e), time.time() - start_time)
 
     def _process_input_guardrails(self, input_data: StandardizedInput) -> Dict[str, Any]:
-        result = self.guardrails.process_input(input_data.dict())
+        result = self.guardrails.process_input(input_data.model_dump())
         if result.get("pii_detected"):
             logger.info(f"PII detected in input: {len(result.get('pii_entities', []))} entities")
         return result
@@ -232,7 +232,7 @@ class Agent:
         output_data = {
             "input": input_data.input_data,
             "execution_results": execution_results,
-            "plan": plan.dict() if hasattr(plan, "dict") else plan,
+            "plan": plan.model_dump() if hasattr(plan, "model_dump") else plan,
         }
 
         if execution_results:

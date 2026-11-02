@@ -22,9 +22,9 @@ class Exception(BaseModel):
     status: str = Field(
         default="open", description="Exception status: open, in_review, resolved, dismissed"
     )
-    assigned_to: Optional[str] = Field(None, description="Assigned reviewer")
+    assigned_to: Optional[str] = Field(default=None, description="Assigned reviewer")
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
-    resolved_at: Optional[datetime] = Field(None)
-    resolution: Optional[str] = Field(None)
-    resolution_notes: Optional[str] = Field(None)
+    resolved_at: Optional[datetime] = Field(default=None)
+    resolution: Optional[str] = Field(default=None)
+    resolution_notes: Optional[str] = Field(default=None)

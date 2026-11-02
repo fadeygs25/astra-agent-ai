@@ -90,7 +90,7 @@ class SalesforceIntegration(CRMIntegration):
             response.raise_for_status()
 
             result = response.json()
-            return result.get("records", [])
+            return list(result.get("records", []))
         except Exception as e:
             logger.error(f"Error searching Salesforce records: {e}")
             return []

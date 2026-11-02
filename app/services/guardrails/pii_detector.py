@@ -39,7 +39,7 @@ class PIIDetector:
             if self.analyzer:
 
                 results = self.analyzer.analyze(text=text, language="en")
-                return [
+                detected = [
                     {
                         "entity_type": result.entity_type,
                         "start": result.start,
@@ -49,6 +49,13 @@ class PIIDetector:
                     }
                     for result in results
                 ]
+                for basic_ent in self._basic_detection(text):
+                    if not any(
+                        not (basic_ent["end"] <= d["start"] or basic_ent["start"] >= d["end"])
+                        for d in detected
+                    ):
+                        detected.append(basic_ent)
+                return detected
             else:
 
                 return self._basic_detection(text)

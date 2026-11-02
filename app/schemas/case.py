@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.enums import CaseStatus, InputSource
 
@@ -14,8 +14,8 @@ class StandardizedInput(BaseModel):
     input_data: Dict[str, Any] = Field(..., description="Raw input data")
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Metadata")
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "case_id": "case_123",
                 "source": "email",
@@ -28,6 +28,7 @@ class StandardizedInput(BaseModel):
                 "metadata": {"sender": "user@example.com", "received_at": "2024-01-01T00:00:00Z"},
             }
         }
+    )
 
 
 class OutputSchema(BaseModel):
@@ -39,8 +40,8 @@ class OutputSchema(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.now)
     processing_time: Optional[float] = Field(None, description="Processing time in seconds")
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "case_id": "case_123",
                 "status": "completed",
@@ -50,3 +51,4 @@ class OutputSchema(BaseModel):
                 "processing_time": 2.5,
             }
         }
+    )
